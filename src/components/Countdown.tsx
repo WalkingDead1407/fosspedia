@@ -1,0 +1,48 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+import { formatDuration } from "@/lib/utils";
+
+type CountdownProps = {
+  targetIso: string;
+  label?: string;
+  onExpire?: () => void;
+  className?: string;
+};
+
+export function Countdown({ targetIso, label, onExpire, className }: CountdownProps) {
+  const target = new Date(targetIso).getTime();
+  const [remaining, setRemaining] = useState(() => target - Date.now());
+
+  useEffect(() => {
+    setRemaining(target - Date.now());
+    const interval = setInterval(() => {
+      const next = target - Date.now();
+      setRemaining(next);
+      if (next <= 0) {
+        clearInterval(interval);
+        onExpire?.();
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetIso]);
+
+  const expired = remaining <= 0;
+
+  return (
+    <span className={className}>
+      {label && <span className="mr-1 text-slate-500">{label}</span>}
+      <span
+        className={
+          expired
+            ? "font-mono font-semibold text-slate-400"
+            : "font-mono font-semibold tabular-nums text-slate-900"
+        }
+      >
+        {expired ? "00:00" : formatDuration(remaining)}
+      </span>
+    </span>
+  );
+}

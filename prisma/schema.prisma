@@ -1,0 +1,128 @@
+// FossPedia — online live quiz system
+// Prisma schema for PostgreSQL (Supabase)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum QuizStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  attempts       Attempt[]
+  createdQuizzes Quiz[]    @relation("QuizAuthor")
+
+  @@index([role])
+}
+
+model Quiz {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  startAt     DateTime
+  endAt       DateTime
+  status      QuizStatus @default(DRAFT)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  authorId String
+  author   User   @relation("QuizAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  questions Question[]
+  attempts  Attempt[]
+
+  @@index([startAt, endAt])
+  @@index([status])
+  @@index([authorId])
+}
+
+model Question {
+  id          String  @id @default(cuid())
+  quizId      String
+  text        String
+  explanation String?
+  points      Int     @default(1)
+  order       Int     @default(0)
+
+  quiz    Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options Option[]
+  answers Answer[]
+
+  @@index([quizId, order])
+}
+
+model Option {
+  id         String  @id @default(cuid())
+  questionId String
+  text       String
+  isCorrect  Boolean @default(false)
+  order      Int     @default(0)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answers  Answer[]
+
+  @@index([questionId, order])
+}
+
+model Attempt {
+  id          String        @id @default(cuid())
+  quizId      String
+  userId      String
+  status      AttemptStatus @default(IN_PROGRESS)
+  score       Int           @default(0)
+  maxScore    Int           @default(0)
+  startedAt   DateTime      @default(now())
+  submittedAt DateTime?
+
+  quiz    Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers Answer[]
+
+  @@unique([quizId, userId])
+  @@index([quizId, score])
+  @@index([userId, status])
+}
+
+model Answer {
+  id            String   @id @default(cuid())
+  attemptId     String
+  questionId    String
+  optionId      String?
+  isCorrect     Boolean  @default(false)
+  pointsAwarded Int      @default(0)
+  answeredAt    DateTime @default(now())
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  option   Option?  @relation(fields: [optionId], references: [id], onDelete: SetNull)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@index([questionId])
+}

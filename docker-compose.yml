@@ -1,0 +1,19 @@
+# Local development Postgres (alternative to Supabase)
+# Start it with:  docker compose up -d
+# Then set in .env:
+#   DATABASE_URL="postgresql://quiz:quiz@localhost:5432/quiz?schema=public"
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: quiz
+      POSTGRES_PASSWORD: quiz
+      POSTGRES_DB: quiz
+    ports:
+      - "5432:5432"
+    volumes:
+      - quiz_pgdata:/var/lib/postgresql/data
+
+volumes:
+  quiz_pgdata:
