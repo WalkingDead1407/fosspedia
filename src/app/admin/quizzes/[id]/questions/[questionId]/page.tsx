@@ -5,6 +5,7 @@ import {
   addOption,
   deleteOption,
   deleteQuestion,
+  moveOption,
   setCorrectOption,
   updateOption,
   updateQuestion,
@@ -51,7 +52,7 @@ export default async function EditQuestionPage({
       <div>
         <Link
           href={`/admin/quizzes/${quizId}`}
-          className="text-sm font-semibold text-brand-600 hover:underline"
+          className="text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline"
         >
           ← {question.quiz.title}
         </Link>
@@ -80,7 +81,7 @@ export default async function EditQuestionPage({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label className="label" htmlFor="explanation">
-                Explanation <span className="text-slate-400">(optional)</span>
+                Explanation <span className="text-slate-400 dark:text-slate-500">(optional)</span>
               </label>
               <input
                 id="explanation"
@@ -115,7 +116,7 @@ export default async function EditQuestionPage({
           </div>
         </form>
 
-        <form action={deleteQuestion} className="border-t border-slate-100 pt-4">
+        <form action={deleteQuestion} className="border-t border-slate-100 dark:border-slate-800 pt-4">
           <input type="hidden" name="quizId" value={quizId} />
           <input type="hidden" name="questionId" value={question.id} />
           <button type="submit" className="btn-danger">
@@ -127,13 +128,13 @@ export default async function EditQuestionPage({
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold tracking-tight">
-            Options <span className="text-slate-400">({question.options.length})</span>
+            Options <span className="text-slate-400 dark:text-slate-500">({question.options.length})</span>
           </h2>
           <span
             className={
               correctCount === 1
-                ? "badge bg-emerald-50 text-emerald-700 ring-emerald-200"
-                : "badge bg-amber-50 text-amber-700 ring-amber-200"
+                ? "badge bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 ring-emerald-200 dark:ring-emerald-500/30"
+                : "badge bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-200 dark:ring-amber-500/30"
             }
           >
             {correctCount === 1 ? "Exactly one correct answer" : `${correctCount} correct answers`}
@@ -141,16 +142,48 @@ export default async function EditQuestionPage({
         </div>
 
         {question.options.length === 0 ? (
-          <div className="card text-center text-slate-500">No options yet. Add at least two.</div>
+          <div className="card text-center text-slate-500 dark:text-slate-400">No options yet. Add at least two.</div>
         ) : (
           <ul className="space-y-3">
-            {question.options.map((option) => (
+            {question.options.map((option, index) => (
               <li
                 key={option.id}
                 className={`card flex flex-wrap items-center gap-3 ${
-                  option.isCorrect ? "border-emerald-300 bg-emerald-50/40" : ""
+                  option.isCorrect ? "border-emerald-300 dark:border-emerald-500/50 bg-emerald-50/40 dark:bg-emerald-950/40" : ""
                 }`}
               >
+                <div className="flex flex-col gap-1">
+                  <form action={moveOption}>
+                    <input type="hidden" name="quizId" value={quizId} />
+                    <input type="hidden" name="questionId" value={question.id} />
+                    <input type="hidden" name="optionId" value={option.id} />
+                    <input type="hidden" name="direction" value="up" />
+                    <button
+                      type="submit"
+                      className="btn-secondary px-2 py-1 text-xs"
+                      disabled={index === 0}
+                      aria-label={`Move option ${index + 1} up`}
+                      title="Move up"
+                    >
+                      ↑
+                    </button>
+                  </form>
+                  <form action={moveOption}>
+                    <input type="hidden" name="quizId" value={quizId} />
+                    <input type="hidden" name="questionId" value={question.id} />
+                    <input type="hidden" name="optionId" value={option.id} />
+                    <input type="hidden" name="direction" value="down" />
+                    <button
+                      type="submit"
+                      className="btn-secondary px-2 py-1 text-xs"
+                      disabled={index === question.options.length - 1}
+                      aria-label={`Move option ${index + 1} down`}
+                      title="Move down"
+                    >
+                      ↓
+                    </button>
+                  </form>
+                </div>
                 <form action={updateOption} className="flex min-w-0 flex-1 items-center gap-2">
                   <input type="hidden" name="quizId" value={quizId} />
                   <input type="hidden" name="questionId" value={question.id} />
@@ -163,7 +196,7 @@ export default async function EditQuestionPage({
 
                 <div className="flex shrink-0 items-center gap-2">
                   {option.isCorrect ? (
-                    <span className="badge bg-emerald-100 text-emerald-700 ring-emerald-200">
+                    <span className="badge bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 ring-emerald-200 dark:ring-emerald-500/30">
                       ✓ Correct
                     </span>
                   ) : (

@@ -260,6 +260,84 @@ export async function setCorrectOption(formData: FormData) {
   redirect(path);
 }
 
+/** Swap a question with its neighbour up or down in the display order. */
+export async function moveQuestion(formData: FormData) {
+  await requireAdmin();
+  const quizId = str(formData, "quizId");
+  const questionId = str(formData, "questionId");
+  const direction = str(formData, "direction");
+  const path = `/admin/quizzes/${quizId}`;
+
+  if (direction !== "up" && direction !== "down") fail(path, "Invalid direction");
+
+  const question = await prisma.question.findFirst({
+    where: { id: questionId, quizId },
+    select: { id: true, order: true },
+  });
+  if (!question) fail(path, "Question not found");
+
+  const neighbour = await prisma.question.findFirst({
+    where: {
+      quizId,
+      order: direction === "up" ? { lt: question.order } : { gt: question.order },
+    },
+    orderBy: { order: direction === "up" ? "desc" : "asc" },
+    select: { id: true, order: true },
+  });
+  if (!neighbour) {
+    // Already at the top/bottom — nothing to do.
+    revalidatePath(path);
+    redirect(path);
+  }
+
+  await prisma.$transaction([
+    prisma.question.update({ where: { id: question.id }, data: { order: neighbour.order } }),
+    prisma.question.update({ where: { id: neighbour.id }, data: { order: question.order } }),
+  ]);
+
+  revalidatePath(path);
+  redirect(path);
+}
+
+/** Swap an option with its neighbour up or down in the display order. */
+export async function moveOption(formData: FormData) {
+  await requireAdmin();
+  const quizId = str(formData, "quizId");
+  const questionId = str(formData, "questionId");
+  const optionId = str(formData, "optionId");
+  const direction = str(formData, "direction");
+  const path = `/admin/quizzes/${quizId}/questions/${questionId}`;
+
+  if (direction !== "up" && direction !== "down") fail(path, "Invalid direction");
+
+  const option = await prisma.option.findFirst({
+    where: { id: optionId, questionId },
+    select: { id: true, order: true },
+  });
+  if (!option) fail(path, "Option not found");
+
+  const neighbour = await prisma.option.findFirst({
+    where: {
+      questionId,
+      order: direction === "up" ? { lt: option.order } : { gt: option.order },
+    },
+    orderBy: { order: direction === "up" ? "desc" : "asc" },
+    select: { id: true, order: true },
+  });
+  if (!neighbour) {
+    revalidatePath(path);
+    redirect(path);
+  }
+
+  await prisma.$transaction([
+    prisma.option.update({ where: { id: option.id }, data: { order: neighbour.order } }),
+    prisma.option.update({ where: { id: neighbour.id }, data: { order: option.order } }),
+  ]);
+
+  revalidatePath(path);
+  redirect(path);
+}
+
 export async function deleteOption(formData: FormData) {
   await requireAdmin();
   const quizId = str(formData, "quizId");

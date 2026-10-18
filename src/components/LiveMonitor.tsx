@@ -65,7 +65,7 @@ export function LiveMonitor({ quizId, initialData }: { quizId: string; initialDa
         </div>
 
         <div className="grid gap-3 text-sm sm:grid-cols-2">
-          <p className="text-slate-600">
+          <p className="text-slate-600 dark:text-slate-400">
             Window: {formatDateTime(payload.quiz.startAt)} — {formatDateTime(payload.quiz.endAt)}
           </p>
           <p className="sm:text-right">
@@ -86,15 +86,15 @@ export function LiveMonitor({ quizId, initialData }: { quizId: string; initialDa
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold tracking-tight">Live scores</h2>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Scores update as participants submit. Only submitted attempts are scored.
         </p>
         {payload.topScores.length === 0 ? (
-          <div className="card text-center text-slate-500">No submissions yet.</div>
+          <div className="card text-center text-slate-500 dark:text-slate-400">No submissions yet.</div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-border bg-card overflow-hidden rounded-xl border shadow-sm">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3 font-semibold">#</th>
                   <th className="px-4 py-3 font-semibold">Participant</th>
@@ -104,13 +104,13 @@ export function LiveMonitor({ quizId, initialData }: { quizId: string; initialDa
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {payload.topScores.map((row, index) => (
                   <tr key={row.userId}>
-                    <td className="px-4 py-3 tabular-nums text-slate-500">{index + 1}</td>
+                    <td className="px-4 py-3 tabular-nums text-slate-500 dark:text-slate-400">{index + 1}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <span className="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-xs font-semibold text-slate-700">
+                        <span className="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                           {initialsOf(row.name)}
                         </span>
                         <span className="font-medium">{row.name}</span>
@@ -120,7 +120,7 @@ export function LiveMonitor({ quizId, initialData }: { quizId: string; initialDa
                       {row.score}
                       <span className="font-normal text-slate-400"> / {row.maxScore}</span>
                     </td>
-                    <td className="hidden px-4 py-3 text-right text-slate-500 sm:table-cell">
+                    <td className="hidden px-4 py-3 text-right text-slate-500 sm:table-cell dark:text-slate-400">
                       {row.submittedAt ? formatDateTime(row.submittedAt) : "—"}
                     </td>
                   </tr>
@@ -135,16 +135,16 @@ export function LiveMonitor({ quizId, initialData }: { quizId: string; initialDa
 }
 
 const TONES: Record<string, string> = {
-  brand: "text-brand-700",
-  emerald: "text-emerald-700",
-  amber: "text-amber-700",
-  slate: "text-slate-700",
+  brand: "text-brand-700 dark:text-brand-400",
+  emerald: "text-emerald-700 dark:text-emerald-400",
+  amber: "text-amber-700 dark:text-amber-400",
+  slate: "text-slate-700 dark:text-slate-300",
 };
 
 function Stat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
     <div className="card">
-      <p className="text-sm font-medium text-slate-500">{label}</p>
+      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
       <p className={`mt-2 text-3xl font-bold tabular-nums ${TONES[tone] ?? ""}`}>{value}</p>
     </div>
   );

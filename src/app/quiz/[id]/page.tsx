@@ -66,8 +66,8 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
             <PhaseBadge phase={phase} />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">{quiz.title}</h1>
-          {quiz.description && <p className="text-slate-500">{quiz.description}</p>}
-          <p className="text-sm text-slate-600">
+          {quiz.description && <p className="text-slate-500 dark:text-slate-400">{quiz.description}</p>}
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Window: {formatDateTime(quiz.startAt)} — {formatDateTime(quiz.endAt)}
           </p>
 
@@ -78,7 +78,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
           )}
 
           {phase === "UPCOMING" && (
-            <p className="text-slate-500">
+            <p className="text-slate-500 dark:text-slate-400">
               This quiz is scheduled. Come back when the window opens at{" "}
               {formatDateTime(quiz.startAt)}.
             </p>
@@ -86,7 +86,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
 
           {isAdmin && (phase === "DRAFT" || phase === "ARCHIVED") && (
             <div className="space-y-2">
-              <p className="text-slate-500">
+              <p className="text-slate-500 dark:text-slate-400">
                 This quiz is not published, so participants cannot see it yet.
               </p>
               <Link href={`/admin/quizzes/${quiz.id}`} className="btn-primary">
@@ -100,13 +100,13 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
           </Link>
         </div>
       ) : quiz.questions.length === 0 ? (
-        <div className="card text-center text-slate-500">
+        <div className="card text-center text-slate-500 dark:text-slate-400">
           This quiz is live but has no questions yet. Please check back shortly.
         </div>
       ) : myAttempt?.status === "SUBMITTED" ? (
         <div className="card mx-auto max-w-xl space-y-3 text-center">
           <h1 className="text-xl font-bold">You&apos;ve already submitted this quiz</h1>
-          <p className="text-slate-500">
+          <p className="text-slate-500 dark:text-slate-400">
             Results will be released when the window closes at {formatDateTime(quiz.endAt)}.
           </p>
           <Link href={`/quiz/${quiz.id}/results`} className="btn-primary">
@@ -115,7 +115,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
         </div>
       ) : (
         <>
-          {quiz.description && <p className="text-slate-500">{quiz.description}</p>}
+          {quiz.description && <p className="text-slate-500 dark:text-slate-400">{quiz.description}</p>}
           <QuizRunner
             quizId={quiz.id}
             title={quiz.title}

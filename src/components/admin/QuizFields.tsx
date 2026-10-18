@@ -40,7 +40,7 @@ export function QuizFields({ defaults }: { defaults?: QuizFieldsDefaults }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="startAt">
-            Opens at (UTC)
+            Opens at (IST)
           </label>
           <input
             id="startAt"
@@ -53,7 +53,7 @@ export function QuizFields({ defaults }: { defaults?: QuizFieldsDefaults }) {
         </div>
         <div>
           <label className="label" htmlFor="endAt">
-            Closes at (UTC)
+            Closes at (IST)
           </label>
           <input
             id="endAt"
@@ -66,7 +66,7 @@ export function QuizFields({ defaults }: { defaults?: QuizFieldsDefaults }) {
         </div>
       </div>
       <p className="text-xs text-slate-500">
-        Times are stored in UTC. A typical window is 3 hours, e.g. 18:00–21:00 UTC.
+        Times are entered and shown in IST (UTC+5:30). A typical window is 3 hours, e.g. 18:00–21:00 IST.
       </p>
     </div>
   );

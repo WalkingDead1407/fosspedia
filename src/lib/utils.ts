@@ -2,8 +2,13 @@ export function cn(...classes: Array<string | false | null | undefined>): string
   return classes.filter(Boolean).join(" ");
 }
 
-// All quiz windows are stored and displayed in UTC so scheduling is deterministic
-// regardless of where the server or the visitor runs.
+// Quiz windows are stored as absolute instants (UTC in the database) but shown
+// to everyone in India Standard Time (IST, UTC+5:30) so scheduling reads the same
+// for organisers and participants. India has no DST, so the offset is fixed.
+export const APP_TIME_ZONE = "Asia/Kolkata";
+export const APP_TIME_ZONE_LABEL = "IST";
+const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
+
 const dateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   month: "short",
@@ -11,28 +16,28 @@ const dateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
   hour12: false,
-  timeZone: "UTC",
-  timeZoneName: "short",
+  timeZone: APP_TIME_ZONE,
 });
 
 export function formatDateTime(value: Date | string): string {
-  return dateTimeFormatter.format(new Date(value));
+  return `${dateTimeFormatter.format(new Date(value))} ${APP_TIME_ZONE_LABEL}`;
 }
 
-/** Parse a value from <input type="datetime-local"> as UTC. */
+/** Parse a value from <input type="datetime-local"> as IST (UTC+5:30). */
 export function parseDateTimeLocal(value: string): Date {
   const trimmed = value.trim();
   const hasZone = /(z|[+-]\d{2}:?\d{2})$/i.test(trimmed);
-  return new Date(hasZone ? trimmed : `${trimmed}:00Z`);
+  return new Date(hasZone ? trimmed : `${trimmed}:00+05:30`);
 }
 
-/** Format a Date for an <input type="datetime-local"> value, in UTC. */
+/** Format a Date for an <input type="datetime-local"> value, in IST. */
 export function toDateTimeLocalValue(value: Date | string): string {
   const date = new Date(value);
+  const shifted = new Date(date.getTime() + IST_OFFSET_MS);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}T${pad(
-    date.getUTCHours(),
-  )}:${pad(date.getUTCMinutes())}`;
+  return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())}T${pad(
+    shifted.getUTCHours(),
+  )}:${pad(shifted.getUTCMinutes())}`;
 }
 
 export function formatDuration(ms: number): string {

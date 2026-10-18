@@ -9,7 +9,7 @@ type Mode = "login" | "register";
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/dashboard";
+  const nextPath = searchParams.get("next") || "/";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -62,7 +62,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           {isRegister && (
             <div>
               <label className="label" htmlFor="name">
-                Full name
+                Name
               </label>
               <input
                 id="name"

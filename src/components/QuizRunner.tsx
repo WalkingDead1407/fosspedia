@@ -131,25 +131,25 @@ export function QuizRunner({ quizId, title, endAtIso, questions }: QuizRunnerPro
 
   if (error && !ready) {
     return (
-      <div className="card border-red-200 bg-red-50 text-red-700">{error}</div>
+      <div className="card border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">{error}</div>
     );
   }
 
   if (!ready) {
     return (
       <div className="space-y-4">
-        <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
-        <div className="h-64 animate-pulse rounded-xl bg-slate-100" />
+        <div className="h-16 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
+        <div className="h-64 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 pb-24">
-      <div className="sticky top-16 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
+    <div className="space-y-6">
+      <div className="border-border bg-card/95 sticky top-16 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 shadow-sm backdrop-blur">
         <div>
           <h1 className="text-lg font-semibold">{title}</h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {answeredCount} of {questions.length} answered
           </p>
         </div>
@@ -162,7 +162,7 @@ export function QuizRunner({ quizId, title, endAtIso, questions }: QuizRunnerPro
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-inset ring-red-200">
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-inset ring-red-200 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-900/60">
           {error}
         </p>
       )}
@@ -175,7 +175,7 @@ export function QuizRunner({ quizId, title, endAtIso, questions }: QuizRunnerPro
                 <span className="mr-2 text-slate-400">Q{index + 1}.</span>
                 {question.text}
               </p>
-              <span className="whitespace-nowrap text-xs font-semibold text-slate-500">
+              <span className="whitespace-nowrap text-xs font-semibold text-slate-500 dark:text-slate-400">
                 {question.points} pt{question.points === 1 ? "" : "s"}
               </span>
             </div>
@@ -188,8 +188,8 @@ export function QuizRunner({ quizId, title, endAtIso, questions }: QuizRunnerPro
                     key={option.id}
                     className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition ${
                       selected
-                        ? "border-brand-500 bg-brand-50 text-brand-900"
-                        : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                        ? "border-brand-500 bg-brand-50 text-brand-900 dark:bg-brand-950/40 dark:text-brand-200"
+                        : "border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60"
                     }`}
                   >
                     <input
@@ -208,44 +208,42 @@ export function QuizRunner({ quizId, title, endAtIso, questions }: QuizRunnerPro
         ))}
       </ol>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <p className="text-sm text-slate-500">
-            {answeredCount} / {questions.length} answered
-          </p>
-          {confirming ? (
-            <div className="flex items-center gap-2">
-              <span className="hidden text-sm text-slate-600 sm:inline">
-                Submit final answers?
-              </span>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setConfirming(false)}
-                disabled={submitting}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => void submit(false)}
-                disabled={submitting}
-              >
-                {submitting ? "Submitting…" : "Yes, submit"}
-              </button>
-            </div>
-          ) : (
+      <div className="border-border bg-card/95 ml-auto flex w-fit flex-wrap items-center justify-end gap-3 rounded-xl border px-4 py-3 shadow-sm backdrop-blur">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {answeredCount} / {questions.length} answered
+        </p>
+        {confirming ? (
+          <div className="flex items-center gap-2">
+            <span className="hidden text-sm text-slate-600 sm:inline dark:text-slate-300">
+              Submit final answers?
+            </span>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setConfirming(false)}
+              disabled={submitting}
+            >
+              Cancel
+            </button>
             <button
               type="button"
               className="btn-primary"
-              onClick={() => setConfirming(true)}
+              onClick={() => void submit(false)}
               disabled={submitting}
             >
-              Submit quiz
+              {submitting ? "Submitting…" : "Yes, submit"}
             </button>
-          )}
-        </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => setConfirming(true)}
+            disabled={submitting}
+          >
+            Submit quiz
+          </button>
+        )}
       </div>
     </div>
   );

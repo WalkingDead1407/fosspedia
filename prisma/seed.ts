@@ -218,10 +218,18 @@ async function main() {
     ],
   });
 
-  // 3) A draft scheduled for the coming Saturday.
-  const nextSaturday = new Date(now);
-  nextSaturday.setUTCDate(now.getUTCDate() + ((6 - now.getUTCDay() + 7) % 7 || 7));
-  nextSaturday.setUTCHours(18, 0, 0, 0);
+  // 3) A draft scheduled for the coming Saturday at 18:00 IST (UTC+5:30).
+  const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
+  const nowIst = new Date(now.getTime() + IST_OFFSET_MS);
+  const nextSaturday = new Date(
+    Date.UTC(
+      nowIst.getUTCFullYear(),
+      nowIst.getUTCMonth(),
+      nowIst.getUTCDate() + ((6 - nowIst.getUTCDay() + 7) % 7 || 7),
+      12,
+      30,
+    ),
+  );
 
   await createQuiz({
     title: "Upcoming Saturday Quiz — Demo (draft)",

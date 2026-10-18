@@ -38,7 +38,7 @@ export function Countdown({ targetIso, label, onExpire, className }: CountdownPr
         className={
           expired
             ? "font-mono font-semibold text-slate-400"
-            : "font-mono font-semibold tabular-nums text-slate-900"
+            : "font-mono font-semibold tabular-nums text-slate-500"
         }
       >
         {expired ? "00:00" : formatDuration(remaining)}

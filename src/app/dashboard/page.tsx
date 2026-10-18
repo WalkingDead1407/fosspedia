@@ -16,7 +16,9 @@ export default async function DashboardPage() {
 
   const [quizzes, stats, globalRank] = await Promise.all([
     prisma.quiz.findMany({
-      where: { status: "PUBLISHED" },
+      // PUBLISHED + ARCHIVED so past quizzes stay visible in "Past quizzes" even
+      // after the admin archives them. DRAFTs are never shown to participants.
+      where: { status: { in: ["PUBLISHED", "ARCHIVED"] } },
       orderBy: { startAt: "asc" },
       select: {
         id: true,
@@ -47,7 +49,7 @@ export default async function DashboardPage() {
   const live = quizzes.filter((quiz) => getQuizPhase(quiz, now) === "LIVE");
   const upcoming = quizzes.filter((quiz) => getQuizPhase(quiz, now) === "UPCOMING");
   const ended = quizzes
-    .filter((quiz) => getQuizPhase(quiz, now) === "ENDED")
+    .filter((quiz) => ["ENDED", "ARCHIVED"].includes(getQuizPhase(quiz, now)))
     .sort((a, b) => new Date(b.endAt).getTime() - new Date(a.endAt).getTime());
 
   const totalScore = stats._sum.score ?? 0;
@@ -57,8 +59,8 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Hi, {session.name.split(" ")[0]} 👋</h1>
-        <p className="mt-1 text-slate-500">Your quizzes, results and standing at a glance.</p>
+        <h1 className="text-3xl font-bold tracking-tight">HI, {session.name} </h1>
+        <p className="mt-1 text-slate-500 dark:text-slate-400">Your quizzes, results and standing at a glance.</p>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-4">
@@ -72,7 +74,7 @@ export default async function DashboardPage() {
       </section>
 
       {live.length > 0 && (
-        <QuizSection title="Live now" accent="text-emerald-700">
+        <QuizSection title="Live now" accent="text-emerald-700 dark:text-emerald-300">
           {live.map((quiz) => (
             <QuizCard
               key={quiz.id}
@@ -120,7 +122,7 @@ export default async function DashboardPage() {
 
       <QuizSection title="Past quizzes">
         {ended.length === 0 ? (
-          <div className="card text-center text-slate-500">No past quizzes yet.</div>
+          <div className="card text-center text-slate-500 dark:text-slate-400">No past quizzes yet.</div>
         ) : (
           ended.map((quiz) => {
             const attempt = quiz.attempts[0];
@@ -134,7 +136,7 @@ export default async function DashboardPage() {
                   </Link>
                 }
                 footer={
-                  <span className="text-sm text-slate-600">
+                  <span className="text-sm text-slate-600 dark:text-slate-400">
                     {attempt?.status === "SUBMITTED"
                       ? `Your score: ${attempt.score} / ${attempt.maxScore}`
                       : "You did not attempt this quiz"}
@@ -152,7 +154,7 @@ export default async function DashboardPage() {
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="card">
-      <p className="text-sm font-medium text-slate-500">{label}</p>
+      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
       <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
     </div>
   );
@@ -199,13 +201,13 @@ function QuizCard({
     <div className="card flex flex-col">
       <div className="flex items-center justify-between gap-3">
         <PhaseBadge phase={phase} />
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-slate-500 dark:text-slate-400">
           {quiz._count.questions} question{quiz._count.questions === 1 ? "" : "s"}
         </span>
       </div>
       <h3 className="mt-3 text-lg font-semibold">{quiz.title}</h3>
-      {quiz.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{quiz.description}</p>}
-      <p className="mt-3 text-sm text-slate-600">
+      {quiz.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">{quiz.description}</p>}
+      <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
         {formatDateTime(quiz.startAt)} — {formatDateTime(quiz.endAt)}
       </p>
       <div className="mt-auto flex items-center justify-between gap-3 pt-4">

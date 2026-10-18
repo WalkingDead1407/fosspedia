@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
-import { SiteHeader } from "@/components/SiteHeader";
+import { ThemeProvider } from "@/components/ui/ThemeProvider";
+import { getSession } from "@/lib/auth";
+import GridBackground from "@/components/ui/grid-background";
+import InteractiveBackground from "@/components/ui/astrophage";
+import { SiteHeader } from "@/components/ui/SiteHeader";
+import Footer from "@/components/ui/Footer";
 
 import "./globals.css";
 
@@ -10,17 +15,21 @@ export const metadata: Metadata = {
     "Run scheduled live quizzes, take part during the window, and see results and leaderboards afterwards.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const session = await getSession();
+
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
-        <SiteHeader />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-slate-200 bg-white">
-          <div className="mx-auto w-full max-w-6xl px-4 py-6 text-sm text-slate-500">
-            FossPedia Quiz · Scheduled live quizzes with per-question results and leaderboards.
+        <ThemeProvider>
+          <InteractiveBackground />
+          <SiteHeader session={session} />
+          <GridBackground />
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-8 pt-24">{children}</main>
+          <div className="space-y-4 mx-auto w-full max-w-6xl px-4 pb-8 pt-24">
+            <Footer />
           </div>
-        </footer>
+        </ThemeProvider>
       </body>
     </html>
   );

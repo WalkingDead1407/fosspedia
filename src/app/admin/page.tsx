@@ -38,7 +38,7 @@ export default async function AdminPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Admin</h1>
-          <p className="mt-1 text-slate-500">Create quizzes, manage questions and monitor live runs.</p>
+          <p className="mt-1 text-slate-500 dark:text-slate-400">Create quizzes, manage questions and monitor live runs.</p>
         </div>
         <Link href="/admin/quizzes/new" className="btn-primary">
           + New quiz
@@ -56,36 +56,36 @@ export default async function AdminPage({
       <section className="space-y-3">
         <h2 className="text-xl font-bold tracking-tight">All quizzes</h2>
         {quizzes.length === 0 ? (
-          <div className="card text-center text-slate-500">
+          <div className="card text-center text-slate-500 dark:text-slate-400">
             No quizzes yet.{" "}
-            <Link href="/admin/quizzes/new" className="font-semibold text-brand-600 hover:underline">
+            <Link href="/admin/quizzes/new" className="font-semibold text-brand-600 dark:text-brand-400 hover:underline">
               Create your first quiz
             </Link>
             .
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 text-left text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Quiz</th>
-                  <th className="hidden px-4 py-3 font-semibold md:table-cell">Window (UTC)</th>
+                  <th className="hidden px-4 py-3 font-semibold md:table-cell">Window (IST)</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 text-right font-semibold">Q / Attempts</th>
                   <th className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {quizzes.map((quiz) => (
                   <tr key={quiz.id}>
-                    <td className="px-4 py-3 font-medium text-slate-900">{quiz.title}</td>
-                    <td className="hidden px-4 py-3 text-slate-600 md:table-cell">
+                    <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">{quiz.title}</td>
+                    <td className="hidden px-4 py-3 text-slate-600 dark:text-slate-400 md:table-cell">
                       {formatDateTime(quiz.startAt)} — {formatDateTime(quiz.endAt)}
                     </td>
                     <td className="px-4 py-3">
                       <PhaseBadge phase={getQuizPhase(quiz)} />
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-slate-600">
+                    <td className="px-4 py-3 text-right tabular-nums text-slate-600 dark:text-slate-400">
                       {quiz._count.questions} / {quiz._count.attempts}
                     </td>
                     <td className="px-4 py-3">
@@ -112,7 +112,7 @@ export default async function AdminPage({
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="card">
-      <p className="text-sm font-medium text-slate-500">{label}</p>
+      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
       <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
     </div>
   );

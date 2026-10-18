@@ -77,7 +77,7 @@ export default async function HomePage() {
         />
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-1">
         <div className="flex items-end justify-between">
           <h2 className="text-2xl font-bold tracking-tight">Quizzes</h2>
           <Link href="/dashboard" className="text-sm font-semibold text-brand-600 hover:underline">
@@ -86,7 +86,7 @@ export default async function HomePage() {
         </div>
 
         {quizzes.length === 0 ? (
-          <div className="card text-center text-slate-500">
+          <div className="card text-center text-slate-500 dark:text-slate-400">
             No quizzes have been published yet. Check back soon.
           </div>
         ) : (
@@ -97,15 +97,15 @@ export default async function HomePage() {
                 <Link key={quiz.id} href={`/quiz/${quiz.id}`} className="card transition hover:shadow-md">
                   <div className="flex items-center justify-between gap-3">
                     <PhaseBadge phase={phase} />
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       {quiz._count.questions} question{quiz._count.questions === 1 ? "" : "s"}
                     </span>
                   </div>
                   <h3 className="mt-3 text-lg font-semibold">{quiz.title}</h3>
                   {quiz.description && (
-                    <p className="mt-1 line-clamp-2 text-sm text-slate-500">{quiz.description}</p>
+                    <p className="mt-1 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">{quiz.description}</p>
                   )}
-                  <p className="mt-3 text-sm text-slate-600">
+                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
                     {formatDateTime(quiz.startAt)} — {formatDateTime(quiz.endAt)}
                   </p>
                 </Link>
@@ -122,7 +122,7 @@ function Feature({ title, body }: { title: string; body: string }) {
   return (
     <div className="card">
       <h3 className="text-base font-semibold">{title}</h3>
-      <p className="mt-2 text-sm text-slate-500">{body}</p>
+      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{body}</p>
     </div>
   );
 }

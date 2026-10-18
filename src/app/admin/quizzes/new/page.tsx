@@ -7,16 +7,25 @@ import { requireAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-/** Default window: the coming Saturday, 18:00–21:00 UTC. */
+/** Default window: the coming Saturday, 18:00–21:00 IST (UTC+5:30). */
 function nextSaturdayWindow(): { start: Date; end: Date } {
+  const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
   const now = new Date();
-  const day = now.getUTCDay(); // 0 = Sunday … 6 = Saturday
-  let daysUntilSaturday = (6 - day + 7) % 7;
+  // Read the current IST wall-clock date by shifting the instant, then use UTC getters.
+  const nowIst = new Date(now.getTime() + IST_OFFSET_MS);
+  const day = nowIst.getUTCDay(); // 0 = Sunday … 6 = Saturday
+  const daysUntilSaturday = (6 - day + 7) % 7;
+  // 18:00 IST is 12:30 UTC on the same calendar day.
   const start = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntilSaturday, 18, 0),
+    Date.UTC(
+      nowIst.getUTCFullYear(),
+      nowIst.getUTCMonth(),
+      nowIst.getUTCDate() + daysUntilSaturday,
+      12,
+      30,
+    ),
   );
   if (start.getTime() <= now.getTime()) {
-    daysUntilSaturday += 7;
     start.setUTCDate(start.getUTCDate() + 7);
   }
   const end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
@@ -35,11 +44,11 @@ export default async function NewQuizPage({
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <Link href="/admin" className="text-sm font-semibold text-brand-600 hover:underline">
+        <Link href="/admin" className="text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">
           ← Back to admin
         </Link>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">New quiz</h1>
-        <p className="mt-1 text-slate-500">
+        <p className="mt-1 text-slate-500 dark:text-slate-400">
           Set the title and the window during which participants can take part. You&apos;ll add
           questions next.
         </p>

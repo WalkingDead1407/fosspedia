@@ -69,18 +69,18 @@ export default async function QuizResultsPage({ params }: { params: Promise<{ id
             <PhaseBadge phase={phase} />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">{quiz.title}</h1>
-          <p className="text-slate-500">
+          <p className="text-slate-500 dark:text-slate-400">
             Results and correct answers are revealed when the quiz window closes.
           </p>
           <p className="text-lg">
             <Countdown targetIso={new Date(quiz.endAt).toISOString()} label="Revealing in" />
           </p>
           {myAttempt?.status === "SUBMITTED" ? (
-            <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-inset ring-emerald-200">
+            <p className="rounded-lg bg-emerald-50 dark:bg-emerald-950 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-200 dark:ring-emerald-500/30">
               Your answers are submitted. Hang tight for the reveal at {formatDateTime(quiz.endAt)}.
             </p>
           ) : (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               You did not attempt this quiz during the window.
             </p>
           )}
@@ -116,30 +116,30 @@ export default async function QuizResultsPage({ params }: { params: Promise<{ id
             Dashboard
           </Link>
         </div>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Window: {formatDateTime(quiz.startAt)} — {formatDateTime(quiz.endAt)}
         </p>
 
         {myAttempt?.status === "SUBMITTED" ? (
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-lg bg-brand-50 p-4 ring-1 ring-inset ring-brand-100">
-              <p className="text-sm font-medium text-brand-700">Your score</p>
-              <p className="mt-1 text-3xl font-bold text-brand-800">
+            <div className="rounded-lg bg-brand-50 dark:bg-brand-950 p-4 ring-1 ring-inset ring-brand-100 dark:ring-brand-900">
+              <p className="text-sm font-medium text-brand-700 dark:text-brand-300">Your score</p>
+              <p className="mt-1 text-3xl font-bold text-brand-800 dark:text-brand-200">
                 {myAttempt.score}
-                <span className="text-lg font-semibold text-brand-500"> / {myAttempt.maxScore}</span>
+                <span className="text-lg font-semibold text-brand-500 dark:text-brand-300"> / {myAttempt.maxScore}</span>
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
-              <p className="text-sm font-medium text-slate-600">Your rank</p>
+            <div className="rounded-lg bg-slate-50 dark:bg-slate-800/50 p-4 ring-1 ring-inset ring-slate-200 dark:ring-slate-700">
+              <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Your rank</p>
               <p className="mt-1 text-3xl font-bold">{myRank ? `#${myRank}` : "—"}</p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
-              <p className="text-sm font-medium text-slate-600">Participants</p>
+            <div className="rounded-lg bg-slate-50 dark:bg-slate-800/50 p-4 ring-1 ring-inset ring-slate-200 dark:ring-slate-700">
+              <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Participants</p>
               <p className="mt-1 text-3xl font-bold">{leaderboard.length}</p>
             </div>
           </div>
         ) : (
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600 ring-1 ring-inset ring-slate-200">
+          <p className="rounded-lg bg-slate-50 dark:bg-slate-800/50 px-3 py-2 text-sm text-slate-600 dark:text-slate-400 ring-1 ring-inset ring-slate-200 dark:ring-slate-700">
             You did not attempt this quiz. Correct answers are shown below.
           </p>
         )}
@@ -154,15 +154,15 @@ export default async function QuizResultsPage({ params }: { params: Promise<{ id
               <li key={question.id} className="card">
                 <div className="flex items-start justify-between gap-4">
                   <p className="font-medium">
-                    <span className="mr-2 text-slate-400">Q{index + 1}.</span>
+                    <span className="mr-2 text-slate-400 dark:text-slate-500">Q{index + 1}.</span>
                     {question.text}
                   </p>
                   <span
                     className={cn(
                       "whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset",
                       myAnswer?.isCorrect
-                        ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-                        : "bg-slate-50 text-slate-500 ring-slate-200",
+                        ? "bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 ring-emerald-200 dark:ring-emerald-500/30"
+                        : "bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 ring-slate-200 dark:ring-slate-700",
                     )}
                   >
                     {myAnswer?.isCorrect
@@ -181,16 +181,16 @@ export default async function QuizResultsPage({ params }: { params: Promise<{ id
                         className={cn(
                           "flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-sm",
                           isCorrect
-                            ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                            ? "border-emerald-300 dark:border-emerald-500/50 bg-emerald-50 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-100"
                             : isMine
-                              ? "border-red-300 bg-red-50 text-red-900"
-                              : "border-slate-200 text-slate-700",
+                              ? "border-red-300 dark:border-red-500/50 bg-red-50 dark:bg-red-500/10 text-red-900 dark:text-red-100"
+                              : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300",
                         )}
                       >
                         <span className="flex items-center gap-2">
                           {option.text}
                           {isMine && (
-                            <span className="rounded-full bg-white/70 px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ring-current">
+                            <span className="rounded-full bg-white/70 dark:bg-slate-900/70 px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ring-current">
                               your answer
                             </span>
                           )}
@@ -202,7 +202,7 @@ export default async function QuizResultsPage({ params }: { params: Promise<{ id
                 </ul>
 
                 {question.explanation && (
-                  <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                  <p className="mt-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 px-3 py-2 text-sm text-slate-600 dark:text-slate-400">
                     <span className="font-semibold">Why: </span>
                     {question.explanation}
                   </p>
@@ -220,7 +220,7 @@ export default async function QuizResultsPage({ params }: { params: Promise<{ id
           currentUserId={session.userId}
           showQuizzesTaken={false}
         />
-        <p className="text-xs text-slate-400">Total points available: {totalPoints}.</p>
+        <p className="text-xs text-slate-400 dark:text-slate-500">Total points available: {totalPoints}.</p>
       </section>
     </div>
   );
