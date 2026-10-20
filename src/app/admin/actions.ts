@@ -12,6 +12,7 @@ import {
   quizDetailsSchema,
 } from "@/lib/validation";
 import { parseDateTimeLocal } from "@/lib/utils";
+import { getQuizPhase } from "@/lib/quiz";
 
 function str(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -22,6 +23,23 @@ function fail(path: string, message: string): never {
   const url = new URL(path, "http://localhost");
   url.searchParams.set("error", message);
   redirect(`${url.pathname}${url.search}`);
+}
+
+async function assertQuizNotLive(quizId: string, path: string) {
+  const existingQuiz = await prisma.quiz.findUnique({
+    where: { id: quizId },
+    select: { status: true, startAt: true, endAt: true },
+  });
+
+  if (!existingQuiz) {
+    fail(path, "Quiz not found");
+  }
+
+  if (getQuizPhase(existingQuiz) === "LIVE") {
+    fail(path, "Cannot modify a quiz while it is currently live");
+  }
+
+  return existingQuiz;
 }
 
 export async function createQuiz(formData: FormData) {
@@ -63,6 +81,8 @@ export async function updateQuiz(formData: FormData) {
   });
   if (!parsed.success) fail(path, firstZodError(parsed.error));
 
+  await assertQuizNotLive(quizId, path);
+
   await prisma.quiz.update({
     where: { id: quizId },
     data: {
@@ -92,6 +112,8 @@ export async function setQuizStatus(formData: FormData) {
     const problem = await validateForPublish(quizId);
     if (problem) fail(path, problem);
   }
+
+  await assertQuizNotLive(quizId, path);
 
   await prisma.quiz.update({
     where: { id: quizId },
@@ -134,6 +156,8 @@ async function validateForPublish(quizId: string): Promise<string | null> {
 export async function deleteQuiz(formData: FormData) {
   await requireAdmin();
   const quizId = str(formData, "quizId");
+  const path = `/admin/quizzes/${quizId}`;
+  await assertQuizNotLive(quizId, path);
   await prisma.quiz.delete({ where: { id: quizId } });
   revalidatePath("/admin");
   redirect("/admin");
@@ -150,6 +174,8 @@ export async function addQuestion(formData: FormData) {
     points: str(formData, "points") || "1",
   });
   if (!parsed.success) fail(path, firstZodError(parsed.error));
+
+  await assertQuizNotLive(quizId, path);
 
   const last = await prisma.question.findFirst({
     where: { quizId },
@@ -184,6 +210,8 @@ export async function updateQuestion(formData: FormData) {
   });
   if (!parsed.success) fail(path, firstZodError(parsed.error));
 
+  await assertQuizNotLive(quizId, path);
+
   await prisma.question.update({
     where: { id: questionId },
     data: {
@@ -201,6 +229,8 @@ export async function deleteQuestion(formData: FormData) {
   await requireAdmin();
   const quizId = str(formData, "quizId");
   const questionId = str(formData, "questionId");
+  const path = `/admin/quizzes/${quizId}`;
+  await assertQuizNotLive(quizId, path);
   await prisma.question.delete({ where: { id: questionId } });
   revalidatePath(`/admin/quizzes/${quizId}`);
   redirect(`/admin/quizzes/${quizId}`);
@@ -221,6 +251,8 @@ export async function addOption(formData: FormData) {
     select: { order: true },
   });
 
+  await assertQuizNotLive(quizId, path);
+
   await prisma.option.create({
     data: { questionId, text: parsed.data.text, order: (last?.order ?? -1) + 1 },
   });
@@ -239,6 +271,8 @@ export async function updateOption(formData: FormData) {
   const parsed = optionSchema.safeParse({ text: str(formData, "text") });
   if (!parsed.success) fail(path, firstZodError(parsed.error));
 
+  await assertQuizNotLive(quizId, path);
+
   await prisma.option.update({ where: { id: optionId }, data: { text: parsed.data.text } });
   revalidatePath(path);
   redirect(path);
@@ -250,6 +284,8 @@ export async function setCorrectOption(formData: FormData) {
   const questionId = str(formData, "questionId");
   const optionId = str(formData, "optionId");
   const path = `/admin/quizzes/${quizId}/questions/${questionId}`;
+
+  await assertQuizNotLive(quizId, path);
 
   await prisma.$transaction([
     prisma.option.updateMany({ where: { questionId }, data: { isCorrect: false } }),
@@ -269,6 +305,8 @@ export async function moveQuestion(formData: FormData) {
   const path = `/admin/quizzes/${quizId}`;
 
   if (direction !== "up" && direction !== "down") fail(path, "Invalid direction");
+
+  await assertQuizNotLive(quizId, path);
 
   const question = await prisma.question.findFirst({
     where: { id: questionId, quizId },
@@ -310,6 +348,8 @@ export async function moveOption(formData: FormData) {
 
   if (direction !== "up" && direction !== "down") fail(path, "Invalid direction");
 
+  await assertQuizNotLive(quizId, path);
+
   const option = await prisma.option.findFirst({
     where: { id: optionId, questionId },
     select: { id: true, order: true },
@@ -343,7 +383,9 @@ export async function deleteOption(formData: FormData) {
   const quizId = str(formData, "quizId");
   const questionId = str(formData, "questionId");
   const optionId = str(formData, "optionId");
+  const path = `/admin/quizzes/${quizId}/questions/${questionId}`;
+  await assertQuizNotLive(quizId, path);
   await prisma.option.delete({ where: { id: optionId } });
-  revalidatePath(`/admin/quizzes/${quizId}/questions/${questionId}`);
-  redirect(`/admin/quizzes/${quizId}/questions/${questionId}`);
+  revalidatePath(path);
+  redirect(path);
 }
