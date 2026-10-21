@@ -3,13 +3,24 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { FaGithub } from "react-icons/fa";
 
 type Mode = "login" | "register";
+
+const GITHUB_ERRORS: Record<string, string> = {
+  github_denied: "GitHub sign-in was cancelled.",
+  github_state: "The sign-in request could not be verified. Please try again.",
+  github_unconfigured: "GitHub sign-in is not configured on this server.",
+  github_email_missing:
+    "Your GitHub account has no verified email address. Add one on GitHub, or use email and password instead.",
+  github_failed: "Could not sign in with GitHub. Please try again.",
+};
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/";
+  const oauthError = GITHUB_ERRORS[searchParams.get("error") ?? ""] ?? null;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -119,6 +130,31 @@ export function AuthForm({ mode }: { mode: Mode }) {
             {loading ? "Please wait…" : isRegister ? "Create account" : "Log in"}
           </button>
         </form>
+
+        <div className="my-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          <span className="text-xs uppercase tracking-wide text-slate-500">or</span>
+          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        </div>
+
+        {oauthError && !error && (
+          <p
+            role="alert"
+            className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-inset ring-red-200"
+          >
+            {oauthError}
+          </p>
+        )}
+
+        <a
+          href={`/api/auth/github?from=${isRegister ? "/register" : "/login"}${
+            nextPath !== "/" ? `&next=${encodeURIComponent(nextPath)}` : ""
+          }`}
+          className="btn-secondary w-full"
+        >
+          <FaGithub aria-hidden="true" />
+          Sign in with GitHub
+        </a>
 
         <p className="mt-4 text-center text-sm text-slate-500">
           {isRegister ? (
