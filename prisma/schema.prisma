@@ -30,15 +30,33 @@ model User {
   id           String   @id @default(cuid())
   email        String   @unique
   name         String
-  passwordHash String
+  // Null for accounts created through OAuth providers (no password set).
+  passwordHash String?
+  // Avatar URL supplied by an OAuth provider (e.g. the GitHub avatar).
+  image        String?
   role         Role     @default(USER)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   attempts       Attempt[]
-  createdQuizzes Quiz[]    @relation("QuizAuthor")
+  createdQuizzes Quiz[]         @relation("QuizAuthor")
+  oauthAccounts  OAuthAccount[]
 
   @@index([role])
+}
+
+// External identity (e.g. a GitHub account) linked to a local user.
+model OAuthAccount {
+  id                String   @id @default(cuid())
+  provider          String
+  providerAccountId String
+  createdAt         DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model Quiz {

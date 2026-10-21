@@ -7,11 +7,12 @@ import {
   SESSION_MAX_AGE_SECONDS,
   createSessionToken,
   verifySessionToken,
+  sessionCookieOptions,
   type SessionPayload,
 } from "@/lib/jwt";
 import { prisma } from "@/lib/prisma";
 
-export { SESSION_COOKIE, createSessionToken, verifySessionToken };
+export { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, createSessionToken, verifySessionToken, sessionCookieOptions };
 export type { SessionPayload };
 
 export async function hashPassword(password: string): Promise<string> {
@@ -56,13 +57,7 @@ export async function requireAdmin(): Promise<SessionPayload> {
 
 export async function setSessionCookie(token: string): Promise<void> {
   const store = await cookies();
-  store.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: SESSION_MAX_AGE_SECONDS,
-  });
+  store.set(SESSION_COOKIE, token, sessionCookieOptions());
 }
 
 export async function clearSessionCookie(): Promise<void> {
