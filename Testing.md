@@ -10,6 +10,22 @@ Use two browsers (or one normal + one private window) so you can be an **admin**
 3. Try logging in with a wrong password — you should see *"Invalid email or password"*.
 4. Visit `/dashboard` while logged out — you should be redirected to `/login`.
 
+#### 1a. GitHub sign-in (requires `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`, see README)
+
+1. Open `/login` and click **Sign in with GitHub**. Authorize the app on GitHub.
+   You land on `/dashboard` and `/api/me` shows your user with the GitHub name.
+2. Sign out and repeat the flow: the same user is signed in and no duplicate
+   `User` or `OAuthAccount` row appears (`npm run db:studio` to check).
+3. On GitHub, cancel the authorization dialog: you return to `/login` with
+   *"GitHub sign-in was cancelled."*
+4. Register an email/password account, log out, then sign in with a GitHub
+   account whose verified email matches it: the existing account is linked, its
+   name and password are unchanged, and password login still works.
+5. With the env variables removed, click **Sign in with GitHub**: you get
+   *"GitHub sign-in is not configured on this server."*
+6. While logged out, visit `/dashboard`, get redirected to `/login?next=/dashboard`,
+   and sign in with GitHub: you land back on `/dashboard`.
+
 #### 2. Take a live quiz (participant)
 
 1. Log in as `alice@example.com` / `password123`.
@@ -96,9 +112,11 @@ Find quiz/question/option IDs quickly with `npm run db:studio`.
 | Method | Route                                | Purpose                                             |
 | ------ | ------------------------------------ | --------------------------------------------------- |
 | POST   | `/api/auth/register`                 | Create an account (first account becomes admin).    |
-| POST   | `/api/auth/login`                    | Log in, sets the session cookie.                    |
-| POST   | `/api/auth/logout`                   | Clear the session cookie.                           |
-| GET    | `/api/me`                            | Current session payload (or `null`).                |
+| POST   | `/api/auth/login`                    | Log in, sets the session cookie.                     |
+| POST   | `/api/auth/logout`                   | Clear the session cookie.                            |
+| GET    | `/api/auth/github`                   | Start the GitHub OAuth flow (redirects to GitHub).  |
+| GET    | `/api/auth/github/callback`          | Finish the OAuth flow, link or create a user.        |
+| GET    | `/api/me`                            | Current session payload (or `null`).                 |
 | POST   | `/api/attempts`                      | Start or resume an attempt for a quiz.              |
 | GET    | `/api/attempts/:id`                  | Attempt + saved answers (owner only).               |
 | POST   | `/api/attempts/:id/answer`           | Autosave a single answer.                           |
