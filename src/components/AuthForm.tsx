@@ -6,10 +6,36 @@ import { useState } from "react";
 
 type Mode = "login" | "register";
 
+function getSafeRedirectPath(nextPath: string | null): string {
+  const fallback = "/";
+
+  if (
+    !nextPath ||
+    !nextPath.startsWith("/") ||
+    nextPath.startsWith("//") ||
+    nextPath.includes("\\")
+  ) {
+    return fallback;
+  }
+
+  try {
+    const base = new URL("https://redirect-validation.invalid");
+    const target = new URL(nextPath, base);
+
+    if (target.origin !== base.origin) {
+      return fallback;
+    }
+
+    return target.pathname + target.search + target.hash;
+  } catch {
+    return fallback;
+  }
+}
+
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/";
+  const nextPath = getSafeRedirectPath(searchParams.get("next"));
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
