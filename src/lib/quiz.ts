@@ -6,7 +6,10 @@ export type QuizWindow = {
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
 };
 
-export function getQuizPhase(quiz: QuizWindow, now: Date = new Date()): QuizPhase {
+export function getQuizPhase(
+  quiz: QuizWindow,
+  now: Date = new Date()
+): QuizPhase {
   if (quiz.status === "DRAFT") return "DRAFT";
   if (quiz.status === "ARCHIVED") return "ARCHIVED";
   const start = new Date(quiz.startAt);
@@ -17,7 +20,10 @@ export function getQuizPhase(quiz: QuizWindow, now: Date = new Date()): QuizPhas
 }
 
 /** Results (correct answers / scores) are only visible after the window closes. */
-export function areResultsReleased(quiz: QuizWindow, now: Date = new Date()): boolean {
+export function areResultsReleased(
+  quiz: QuizWindow,
+  now: Date = new Date()
+): boolean {
   if (quiz.status === "DRAFT") return false;
   return now > new Date(quiz.endAt);
 }

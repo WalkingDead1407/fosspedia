@@ -11,7 +11,11 @@ import { formatDateTime } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export default async function QuizPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function QuizPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const session = await requireUser();
   const { id } = await params;
 
@@ -66,14 +70,22 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
             <PhaseBadge phase={phase} />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">{quiz.title}</h1>
-          {quiz.description && <p className="text-slate-500 dark:text-slate-400">{quiz.description}</p>}
+          {quiz.description && (
+            <p className="text-slate-500 dark:text-slate-400">
+              {quiz.description}
+            </p>
+          )}
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Window: {formatDateTime(quiz.startAt)} — {formatDateTime(quiz.endAt)}
+            Window: {formatDateTime(quiz.startAt)} —{" "}
+            {formatDateTime(quiz.endAt)}
           </p>
 
           {phase === "UPCOMING" && (
             <p className="text-lg">
-              <Countdown targetIso={new Date(quiz.startAt).toISOString()} label="Opens in" />
+              <Countdown
+                targetIso={new Date(quiz.startAt).toISOString()}
+                label="Opens in"
+              />
             </p>
           )}
 
@@ -105,9 +117,12 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
         </div>
       ) : myAttempt?.status === "SUBMITTED" ? (
         <div className="card mx-auto max-w-xl space-y-3 text-center">
-          <h1 className="text-xl font-bold">You&apos;ve already submitted this quiz</h1>
+          <h1 className="text-xl font-bold">
+            You&apos;ve already submitted this quiz
+          </h1>
           <p className="text-slate-500 dark:text-slate-400">
-            Results will be released when the window closes at {formatDateTime(quiz.endAt)}.
+            Results will be released when the window closes at{" "}
+            {formatDateTime(quiz.endAt)}.
           </p>
           <Link href={`/quiz/${quiz.id}/results`} className="btn-primary">
             Continue
@@ -115,7 +130,11 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
         </div>
       ) : (
         <>
-          {quiz.description && <p className="text-slate-500 dark:text-slate-400">{quiz.description}</p>}
+          {quiz.description && (
+            <p className="text-slate-500 dark:text-slate-400">
+              {quiz.description}
+            </p>
+          )}
           <QuizRunner
             quizId={quiz.id}
             title={quiz.title}

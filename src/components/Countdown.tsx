@@ -11,7 +11,12 @@ type CountdownProps = {
   className?: string;
 };
 
-export function Countdown({ targetIso, label, onExpire, className }: CountdownProps) {
+export function Countdown({
+  targetIso,
+  label,
+  onExpire,
+  className,
+}: CountdownProps) {
   const target = new Date(targetIso).getTime();
   const [remaining, setRemaining] = useState(() => target - Date.now());
 

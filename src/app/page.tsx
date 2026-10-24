@@ -28,27 +28,38 @@ export default async function HomePage() {
   });
 
   const live = quizzes.filter((quiz) => getQuizPhase(quiz, now) === "LIVE");
-  const upcoming = quizzes.filter((quiz) => getQuizPhase(quiz, now) === "UPCOMING");
+  const upcoming = quizzes.filter(
+    (quiz) => getQuizPhase(quiz, now) === "UPCOMING"
+  );
 
   return (
     <div className="space-y-12">
       <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 px-8 py-14 text-white shadow-lg">
         <div className="max-w-2xl">
-          <span className="badge bg-white/15 text-white ring-white/25">Live quiz platform</span>
+          <span className="badge bg-white/15 text-white ring-white/25">
+            Live quiz platform
+          </span>
           <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
             Scheduled live quizzes, scored question by question.
           </h1>
           <p className="mt-4 text-lg text-brand-50">
-            Take part during the quiz window, then see per-question results and a leaderboard the
-            moment the window closes. Compete across every quiz to climb the global poll.
+            Take part during the quiz window, then see per-question results and
+            a leaderboard the moment the window closes. Compete across every
+            quiz to climb the global poll.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             {session ? (
-              <Link href="/dashboard" className="btn bg-white px-5 py-2.5 text-brand-700 hover:bg-brand-50">
+              <Link
+                href="/dashboard"
+                className="btn bg-white px-5 py-2.5 text-brand-700 hover:bg-brand-50"
+              >
                 Go to dashboard
               </Link>
             ) : (
-              <Link href="/register" className="btn bg-white px-5 py-2.5 text-brand-700 hover:bg-brand-50">
+              <Link
+                href="/register"
+                className="btn bg-white px-5 py-2.5 text-brand-700 hover:bg-brand-50"
+              >
                 Get started
               </Link>
             )}
@@ -80,7 +91,10 @@ export default async function HomePage() {
       <section className="space-y-1">
         <div className="flex items-end justify-between">
           <h2 className="text-2xl font-bold tracking-tight">Quizzes</h2>
-          <Link href="/dashboard" className="text-sm font-semibold text-brand-600 hover:underline">
+          <Link
+            href="/dashboard"
+            className="text-sm font-semibold text-brand-600 hover:underline"
+          >
             See all →
           </Link>
         </div>
@@ -94,19 +108,27 @@ export default async function HomePage() {
             {[...live, ...upcoming].map((quiz) => {
               const phase = getQuizPhase(quiz, now);
               return (
-                <Link key={quiz.id} href={`/quiz/${quiz.id}`} className="card transition hover:shadow-md">
+                <Link
+                  key={quiz.id}
+                  href={`/quiz/${quiz.id}`}
+                  className="card transition hover:shadow-md"
+                >
                   <div className="flex items-center justify-between gap-3">
                     <PhaseBadge phase={phase} />
                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {quiz._count.questions} question{quiz._count.questions === 1 ? "" : "s"}
+                      {quiz._count.questions} question
+                      {quiz._count.questions === 1 ? "" : "s"}
                     </span>
                   </div>
                   <h3 className="mt-3 text-lg font-semibold">{quiz.title}</h3>
                   {quiz.description && (
-                    <p className="mt-1 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">{quiz.description}</p>
+                    <p className="mt-1 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">
+                      {quiz.description}
+                    </p>
                   )}
                   <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
-                    {formatDateTime(quiz.startAt)} — {formatDateTime(quiz.endAt)}
+                    {formatDateTime(quiz.startAt)} —{" "}
+                    {formatDateTime(quiz.endAt)}
                   </p>
                 </Link>
               );

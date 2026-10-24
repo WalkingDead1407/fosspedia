@@ -22,7 +22,9 @@ export type QuizLeaderboardRow = {
  * Global leaderboard across every quiz whose window has already closed.
  * Only released (ended) quizzes count, so live scores stay hidden.
  */
-export async function getGlobalLeaderboard(limit = 100): Promise<LeaderboardRow[]> {
+export async function getGlobalLeaderboard(
+  limit = 100
+): Promise<LeaderboardRow[]> {
   const now = new Date();
 
   const grouped = await prisma.attempt.groupBy({
@@ -58,7 +60,7 @@ export async function getGlobalLeaderboard(limit = 100): Promise<LeaderboardRow[
 /** Leaderboard for a single quiz (only meaningful once results are released). */
 export async function getQuizLeaderboard(
   quizId: string,
-  limit = 100,
+  limit = 100
 ): Promise<QuizLeaderboardRow[]> {
   const attempts = await prisma.attempt.findMany({
     where: { quizId, status: "SUBMITTED" },

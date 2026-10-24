@@ -5,7 +5,12 @@ const prisma = new PrismaClient();
 
 const HOUR = 60 * 60 * 1000;
 
-async function upsertUser(email: string, name: string, password: string, role: "USER" | "ADMIN") {
+async function upsertUser(
+  email: string,
+  name: string,
+  password: string,
+  role: "USER" | "ADMIN"
+) {
   const passwordHash = await bcrypt.hash(password, 10);
   return prisma.user.upsert({
     where: { email },
@@ -64,11 +69,13 @@ async function createQuiz(input: {
 async function seedAttempt(
   quizId: string,
   userId: string,
-  picks: (string | null)[],
+  picks: (string | null)[]
 ) {
   const quiz = await prisma.quiz.findUniqueOrThrow({
     where: { id: quizId },
-    include: { questions: { orderBy: { order: "asc" }, include: { options: true } } },
+    include: {
+      questions: { orderBy: { order: "asc" }, include: { options: true } },
+    },
   });
 
   let score = 0;
@@ -108,16 +115,32 @@ async function main() {
   const adminName = process.env.SEED_ADMIN_NAME ?? "Quiz Admin";
 
   const admin = await upsertUser(adminEmail, adminName, adminPassword, "ADMIN");
-  const alice = await upsertUser("alice@example.com", "Alice Verma", "password123", "USER");
-  const bob = await upsertUser("bob@example.com", "Bob Nair", "password123", "USER");
-  const carol = await upsertUser("carol@example.com", "Carol Iyer", "password123", "USER");
+  const alice = await upsertUser(
+    "alice@example.com",
+    "Alice Verma",
+    "password123",
+    "USER"
+  );
+  const bob = await upsertUser(
+    "bob@example.com",
+    "Bob Nair",
+    "password123",
+    "USER"
+  );
+  const carol = await upsertUser(
+    "carol@example.com",
+    "Carol Iyer",
+    "password123",
+    "USER"
+  );
 
   const now = new Date();
 
   // 1) A quiz that has already ended — shows results and feeds the leaderboard.
   const pastQuiz = await createQuiz({
     title: "FOSS Fundamentals — Demo (ended)",
-    description: "A short demo quiz that has already closed, so you can see results right away.",
+    description:
+      "A short demo quiz that has already closed, so you can see results right away.",
     startAt: new Date(now.getTime() - 26 * HOUR),
     endAt: new Date(now.getTime() - 23 * HOUR),
     status: "PUBLISHED",
@@ -125,7 +148,8 @@ async function main() {
     questions: [
       {
         text: "Which license is known as a copyleft license?",
-        explanation: "The GPL requires derivative works to be released under the same license.",
+        explanation:
+          "The GPL requires derivative works to be released under the same license.",
         points: 2,
         options: [
           { text: "MIT License" },
@@ -136,7 +160,8 @@ async function main() {
       },
       {
         text: "Git was originally created to manage the source code of which project?",
-        explanation: "Linus Torvalds wrote Git in 2005 to manage the Linux kernel.",
+        explanation:
+          "Linus Torvalds wrote Git in 2005 to manage the Linux kernel.",
         points: 1,
         options: [
           { text: "The Linux kernel", isCorrect: true },
@@ -177,7 +202,8 @@ async function main() {
   // 2) A quiz that is live right now.
   await createQuiz({
     title: "Saturday Live Quiz — Demo (live now)",
-    description: "This quiz is open right now. Jump in to try the full live flow.",
+    description:
+      "This quiz is open right now. Jump in to try the full live flow.",
     startAt: new Date(now.getTime() - 1 * HOUR),
     endAt: new Date(now.getTime() + 2 * HOUR),
     status: "PUBLISHED",
@@ -185,7 +211,8 @@ async function main() {
     questions: [
       {
         text: "Which command initialises a new Git repository?",
-        explanation: "`git init` creates a new repository in the current directory.",
+        explanation:
+          "`git init` creates a new repository in the current directory.",
         points: 1,
         options: [
           { text: "git start" },
@@ -227,8 +254,8 @@ async function main() {
       nowIst.getUTCMonth(),
       nowIst.getUTCDate() + ((6 - nowIst.getUTCDay() + 7) % 7 || 7),
       12,
-      30,
-    ),
+      30
+    )
   );
 
   await createQuiz({
@@ -253,7 +280,9 @@ async function main() {
 
   console.log("Seed complete.");
   console.log(`  Admin: ${adminEmail} / ${adminPassword}`);
-  console.log("  Participants: alice@example.com, bob@example.com, carol@example.com / password123");
+  console.log(
+    "  Participants: alice@example.com, bob@example.com, carol@example.com / password123"
+  );
 }
 
 main()

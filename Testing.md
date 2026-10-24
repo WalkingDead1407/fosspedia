@@ -7,20 +7,20 @@ Use two browsers (or one normal + one private window) so you can be an **admin**
 
 1. Open `/register`, create a new account. You are redirected to `/dashboard`.
 2. Log out (button in the header), then log back in at `/login`.
-3. Try logging in with a wrong password — you should see *"Invalid email or password"*.
+3. Try logging in with a wrong password — you should see _"Invalid email or password"_.
 4. Visit `/dashboard` while logged out — you should be redirected to `/login`.
 
 #### 2. Take a live quiz (participant)
 
 1. Log in as `alice@example.com` / `password123`.
-2. On `/dashboard`, under **Live now**, click **Start quiz** on the *Saturday Live Quiz — Demo*.
+2. On `/dashboard`, under **Live now**, click **Start quiz** on the _Saturday Live Quiz — Demo_.
 3. Answer some questions. Each selection is autosaved (refresh the page — your answers persist).
 4. Confirm the countdown in the sticky header ticks down.
 5. Click **Submit quiz**, confirm, and you land on the results page.
-6. **Before the window closes** the results page must say *"Results and correct answers are
-   revealed when the quiz window closes."* — no scores are shown.
+6. **Before the window closes** the results page must say _"Results and correct answers are
+   revealed when the quiz window closes."_ — no scores are shown.
 7. Re-open the same quiz from the dashboard — you should **not** be able to re-take it (it shows
-   *"You've already submitted this quiz"*).
+   _"You've already submitted this quiz"_).
 
 #### 3. Results and leaderboard after the window closes
 
@@ -37,7 +37,7 @@ Use two browsers (or one normal + one private window) so you can be an **admin**
 2. Click **+ New quiz**, set a title and a window, and create it.
 3. Add a question (text, explanation, points). You are taken to the question page.
 4. Add at least two options, then click **Mark correct** on one. The badge should read
-   *"Exactly one correct answer"*.
+   _"Exactly one correct answer"_.
 5. **Reorder:** use the ↑/↓ buttons next to questions (on the quiz page) and next to options (on
    the question page). The first/last item's outer button is disabled. Reload — the new order
    persists.
@@ -46,7 +46,7 @@ Use two browsers (or one normal + one private window) so you can be an **admin**
 7. Publish the quiz and open **Preview** — it renders as participants see it.
 8. Open **Live monitor** (or `/admin/quizzes/<id>/live`): participant/submitted/in-progress/active
    counters and the live score table refresh every 4 seconds while someone takes the quiz. The
-   indicator dot shows *Live · every 4s*.
+   indicator dot shows _Live · every 4s_.
 9. Use **Archive** on a finished quiz, then check `/dashboard` as a participant — the archived quiz
    still appears under **Past quizzes** with its results accessible.
 
@@ -93,18 +93,18 @@ Find quiz/question/option IDs quickly with `npm run db:studio`.
 
 ## API overview
 
-| Method | Route                                | Purpose                                             |
-| ------ | ------------------------------------ | --------------------------------------------------- |
-| POST   | `/api/auth/register`                 | Create an account (first account becomes admin).    |
-| POST   | `/api/auth/login`                    | Log in, sets the session cookie.                    |
-| POST   | `/api/auth/logout`                   | Clear the session cookie.                           |
-| GET    | `/api/me`                            | Current session payload (or `null`).                |
-| POST   | `/api/attempts`                      | Start or resume an attempt for a quiz.              |
-| GET    | `/api/attempts/:id`                  | Attempt + saved answers (owner only).               |
-| POST   | `/api/attempts/:id/answer`           | Autosave a single answer.                           |
-| POST   | `/api/attempts/:id/submit`           | Grade and submit the attempt.                       |
-| GET    | `/api/leaderboard`                   | Global leaderboard, or `?quizId=` for one quiz.     |
-| GET    | `/api/admin/quizzes/:id/live`        | Live snapshot for the admin monitor (admins only).  |
+| Method | Route                         | Purpose                                            |
+| ------ | ----------------------------- | -------------------------------------------------- |
+| POST   | `/api/auth/register`          | Create an account (first account becomes admin).   |
+| POST   | `/api/auth/login`             | Log in, sets the session cookie.                   |
+| POST   | `/api/auth/logout`            | Clear the session cookie.                          |
+| GET    | `/api/me`                     | Current session payload (or `null`).               |
+| POST   | `/api/attempts`               | Start or resume an attempt for a quiz.             |
+| GET    | `/api/attempts/:id`           | Attempt + saved answers (owner only).              |
+| POST   | `/api/attempts/:id/answer`    | Autosave a single answer.                          |
+| POST   | `/api/attempts/:id/submit`    | Grade and submit the attempt.                      |
+| GET    | `/api/leaderboard`            | Global leaderboard, or `?quizId=` for one quiz.    |
+| GET    | `/api/admin/quizzes/:id/live` | Live snapshot for the admin monitor (admins only). |
 
 ## How result gating works
 
@@ -119,14 +119,14 @@ Find quiz/question/option IDs quickly with `npm run db:studio`.
 
 ## Scripts
 
-| Script              | What it does                                    |
-| ------------------- | ----------------------------------------------- |
-| `npm run dev`       | Start the dev server.                           |
-| `npm run build`     | Production build.                               |
-| `npm run start`     | Serve the production build.                     |
-| `npm run lint`      | Lint with ESLint.                               |
-| `npm run seed`      | Seed demo users and quizzes.                    |
-| `npm run db:push`   | Sync the Prisma schema to the database.         |
-| `npm run db:migrate`| Create/apply a tracked migration.               |
-| `npm run db:studio` | Open Prisma Studio.                             |
-| `npm run db:generate` | Regenerate the Prisma client.                 |
+| Script                | What it does                            |
+| --------------------- | --------------------------------------- |
+| `npm run dev`         | Start the dev server.                   |
+| `npm run build`       | Production build.                       |
+| `npm run start`       | Serve the production build.             |
+| `npm run lint`        | Lint with ESLint.                       |
+| `npm run seed`        | Seed demo users and quizzes.            |
+| `npm run db:push`     | Sync the Prisma schema to the database. |
+| `npm run db:migrate`  | Create/apply a tracked migration.       |
+| `npm run db:studio`   | Open Prisma Studio.                     |
+| `npm run db:generate` | Regenerate the Prisma client.           |

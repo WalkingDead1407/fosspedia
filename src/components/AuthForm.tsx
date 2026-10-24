@@ -54,7 +54,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
       const response = await fetch(`/api/auth/${mode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(isRegister ? { name, email, password } : { email, password }),
+        body: JSON.stringify(
+          isRegister ? { name, email, password } : { email, password }
+        ),
       });
 
       const data = (await response.json()) as { error?: string };
@@ -131,7 +133,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
               required
             />
             {isRegister && (
-              <p className="mt-1 text-xs text-slate-500">At least 8 characters.</p>
+              <p className="mt-1 text-xs text-slate-500">
+                At least 8 characters.
+              </p>
             )}
           </div>
 
@@ -141,8 +145,16 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </p>
           )}
 
-          <button type="submit" className="btn-primary w-full" disabled={loading}>
-            {loading ? "Please wait…" : isRegister ? "Create account" : "Log in"}
+          <button
+            type="submit"
+            className="btn-primary w-full"
+            disabled={loading}
+          >
+            {loading
+              ? "Please wait…"
+              : isRegister
+                ? "Create account"
+                : "Log in"}
           </button>
         </form>
 
@@ -150,14 +162,20 @@ export function AuthForm({ mode }: { mode: Mode }) {
           {isRegister ? (
             <>
               Already have an account?{" "}
-              <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+              <Link
+                href="/login"
+                className="font-semibold text-brand-600 hover:underline"
+              >
                 Log in
               </Link>
             </>
           ) : (
             <>
               New here?{" "}
-              <Link href="/register" className="font-semibold text-brand-600 hover:underline">
+              <Link
+                href="/register"
+                className="font-semibold text-brand-600 hover:underline"
+              >
                 Create an account
               </Link>
             </>

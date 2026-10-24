@@ -7,7 +7,11 @@ import { getLiveSnapshot } from "@/lib/live";
 
 export const dynamic = "force-dynamic";
 
-export default async function LiveMonitorPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function LiveMonitorPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   await requireAdmin();
   const { id } = await params;
 
@@ -18,7 +22,7 @@ export default async function LiveMonitorPage({ params }: { params: Promise<{ id
     <div className="space-y-6">
       <Link
         href={`/admin/quizzes/${id}`}
-        className="text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+        className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400"
       >
         ← Manage quiz
       </Link>
