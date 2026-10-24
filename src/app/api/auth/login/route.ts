@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { createSessionToken, setSessionCookie, verifyPassword } from "@/lib/auth";
+import {
+  createSessionToken,
+  setSessionCookie,
+  verifyPassword,
+} from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { firstZodError, loginSchema } from "@/lib/validation";
 
@@ -9,19 +13,28 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body" },
+      { status: 400 }
+    );
   }
 
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: firstZodError(parsed.error) }, { status: 400 });
+    return NextResponse.json(
+      { error: firstZodError(parsed.error) },
+      { status: 400 }
+    );
   }
 
   const { email, password } = parsed.data;
 
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
-    return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Invalid email or password" },
+      { status: 401 }
+    );
   }
 
   const token = await createSessionToken({

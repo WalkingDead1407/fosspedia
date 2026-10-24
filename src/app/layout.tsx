@@ -15,7 +15,11 @@ export const metadata: Metadata = {
     "Run scheduled live quizzes, take part during the window, and see results and leaderboards afterwards.",
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const session = await getSession();
 
   return (
@@ -25,8 +29,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <InteractiveBackground />
           <SiteHeader session={session} />
           <GridBackground />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-8 pt-24">{children}</main>
-          <div className="space-y-4 mx-auto w-full max-w-6xl px-4 pb-8 pt-24">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-8 pt-24">
+            {children}
+          </main>
+          <div className="mx-auto w-full max-w-6xl space-y-4 px-4 pb-8 pt-24">
             <Footer />
           </div>
         </ThemeProvider>

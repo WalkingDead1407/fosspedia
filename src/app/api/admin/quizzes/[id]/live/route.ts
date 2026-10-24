@@ -6,10 +6,16 @@ import { getLiveSnapshot } from "@/lib/live";
 export const dynamic = "force-dynamic";
 
 /** Live monitoring data for a single quiz. Admins only. */
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
   const session = await getSession();
   if (!session) {
-    return NextResponse.json({ error: "You must be logged in" }, { status: 401 });
+    return NextResponse.json(
+      { error: "You must be logged in" },
+      { status: 401 }
+    );
   }
   if (session.role !== "ADMIN") {
     return NextResponse.json({ error: "Admins only" }, { status: 403 });

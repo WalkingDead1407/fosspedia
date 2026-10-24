@@ -27,14 +27,14 @@ window closes**.
 
 ## Tech stack
 
-| Layer     | Choice                                   |
-| --------- | ---------------------------------------- |
-| Framework | Next.js 15 (App Router, React 19)        |
-| Database  | PostgreSQL (Supabase or local Docker)    |
-| ORM       | Prisma 6                                 |
-| Auth      | `jose` JWT cookies + `bcryptjs`          |
-| Data      | SWR for polling live views               |
-| UI        | Tailwind CSS                             |
+| Layer     | Choice                                |
+| --------- | ------------------------------------- |
+| Framework | Next.js 15 (App Router, React 19)     |
+| Database  | PostgreSQL (Supabase or local Docker) |
+| ORM       | Prisma 6                              |
+| Auth      | `jose` JWT cookies + `bcryptjs`       |
+| Data      | SWR for polling live views            |
+| UI        | Tailwind CSS                          |
 
 ---
 
@@ -42,7 +42,7 @@ window closes**.
 
 - **Node.js 18.18+** (Node 20+ recommended) and npm.
 - A **PostgreSQL database**. Pick one:
-  - **Supabase** (hosted) — use the *direct* connection string, or
+  - **Supabase** (hosted) — use the _direct_ connection string, or
   - **Local Docker** — a `docker-compose.yml` is included (Postgres 18 on port 5432), or
   - Any other reachable PostgreSQL instance.
 
@@ -64,13 +64,13 @@ cp .env.example .env
 
 Then edit `.env`:
 
-| Variable              | Required | Notes                                                                 |
-| --------------------- | -------- | --------------------------------------------------------------------- |
-| `DATABASE_URL`        | yes      | PostgreSQL connection string.                                         |
-| `AUTH_SECRET`         | yes      | Long random string used to sign session cookies.                      |
-| `SEED_ADMIN_EMAIL`    | no       | Admin login created by the seed (default `admin@example.com`).        |
-| `SEED_ADMIN_PASSWORD` | no       | Admin password (default `admin12345`).                               |
-| `SEED_ADMIN_NAME`     | no       | Admin display name (default `Quiz Admin`).                           |
+| Variable              | Required | Notes                                                          |
+| --------------------- | -------- | -------------------------------------------------------------- |
+| `DATABASE_URL`        | yes      | PostgreSQL connection string.                                  |
+| `AUTH_SECRET`         | yes      | Long random string used to sign session cookies.               |
+| `SEED_ADMIN_EMAIL`    | no       | Admin login created by the seed (default `admin@example.com`). |
+| `SEED_ADMIN_PASSWORD` | no       | Admin password (default `admin12345`).                         |
+| `SEED_ADMIN_NAME`     | no       | Admin display name (default `Quiz Admin`).                     |
 
 Generate a secret with:
 
@@ -79,7 +79,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 **Supabase:** in the Supabase dashboard go to
-*Project Settings → Database → Connection string → "Direct connection"* (port `5432`) and paste it
+_Project Settings → Database → Connection string → "Direct connection"_ (port `5432`) and paste it
 as `DATABASE_URL`. The direct (non-pooled) URL is the most reliable for `db push`/migrations.
 
 Then set in `.env`:
@@ -87,7 +87,6 @@ Then set in `.env`:
 ```env
 DATABASE_URL="postgresql://quiz:quiz@localhost:5432/quiz?schema=public"
 ```
-
 
 ### 3. Create the database schema
 
@@ -105,12 +104,12 @@ npm run seed (optional)
 
 This creates:
 
-| Account                | Password       | Role          |
-| ---------------------- | -------------- | ------------- |
-| `admin@example.com`    | `admin12345`   | ADMIN         |
-| `alice@example.com`    | `password123`  | USER          |
-| `bob@example.com`      | `password123`  | USER          |
-| `carol@example.com`    | `password123`  | USER          |
+| Account             | Password      | Role  |
+| ------------------- | ------------- | ----- |
+| `admin@example.com` | `admin12345`  | ADMIN |
+| `alice@example.com` | `password123` | USER  |
+| `bob@example.com`   | `password123` | USER  |
+| `carol@example.com` | `password123` | USER  |
 
 …plus three quizzes:
 
@@ -122,6 +121,7 @@ This creates:
 > The seed is idempotent: re-running it deletes and recreates the demo quizzes by title.
 
 ### 5. To check Database
+
 ```bash
 npx prisma studio
 ```

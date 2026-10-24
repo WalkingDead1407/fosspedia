@@ -8,7 +8,7 @@ export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   const isProtected = PROTECTED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
   if (!isProtected) return NextResponse.next();
 
@@ -29,5 +29,10 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/quiz/:path*", "/leaderboard/:path*", "/admin/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/quiz/:path*",
+    "/leaderboard/:path*",
+    "/admin/:path*",
+  ],
 };

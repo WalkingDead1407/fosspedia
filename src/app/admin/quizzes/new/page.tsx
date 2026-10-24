@@ -22,8 +22,8 @@ function nextSaturdayWindow(): { start: Date; end: Date } {
       nowIst.getUTCMonth(),
       nowIst.getUTCDate() + daysUntilSaturday,
       12,
-      30,
-    ),
+      30
+    )
   );
   if (start.getTime() <= now.getTime()) {
     start.setUTCDate(start.getUTCDate() + 7);
@@ -44,13 +44,16 @@ export default async function NewQuizPage({
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <Link href="/admin" className="text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+        <Link
+          href="/admin"
+          className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400"
+        >
           ← Back to admin
         </Link>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">New quiz</h1>
         <p className="mt-1 text-slate-500 dark:text-slate-400">
-          Set the title and the window during which participants can take part. You&apos;ll add
-          questions next.
+          Set the title and the window during which participants can take part.
+          You&apos;ll add questions next.
         </p>
       </div>
 

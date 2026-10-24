@@ -3,7 +3,10 @@ import { z } from "zod";
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters").max(200),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(200),
 });
 
 export const loginSchema = z.object({
@@ -17,7 +20,7 @@ export const submitAttemptSchema = z.object({
       z.object({
         questionId: z.string().min(1),
         optionId: z.string().min(1).nullable(),
-      }),
+      })
     )
     .max(500),
 });
@@ -25,11 +28,18 @@ export const submitAttemptSchema = z.object({
 const dateInput = z
   .string()
   .min(1, "Required")
-  .refine((value) => !Number.isNaN(new Date(value).getTime()), "Invalid date/time");
+  .refine(
+    (value) => !Number.isNaN(new Date(value).getTime()),
+    "Invalid date/time"
+  );
 
 export const quizDetailsSchema = z
   .object({
-    title: z.string().trim().min(3, "Title must be at least 3 characters").max(160),
+    title: z
+      .string()
+      .trim()
+      .min(3, "Title must be at least 3 characters")
+      .max(160),
     description: z.string().trim().max(2000).optional().or(z.literal("")),
     startAt: dateInput,
     endAt: dateInput,

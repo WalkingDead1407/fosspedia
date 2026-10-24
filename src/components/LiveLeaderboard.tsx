@@ -2,7 +2,10 @@
 
 import useSWR from "swr";
 
-import { LeaderboardTable, type LeaderboardRowView } from "@/components/LeaderboardTable";
+import {
+  LeaderboardTable,
+  type LeaderboardRowView,
+} from "@/components/LeaderboardTable";
 
 const fetcher = (url: string) => fetch(url).then((response) => response.json());
 
@@ -13,11 +16,15 @@ export function LiveLeaderboard({
   initialRows: LeaderboardRowView[];
   currentUserId?: string;
 }) {
-  const { data, isValidating } = useSWR<{ rows: LeaderboardRowView[] }>("/api/leaderboard", fetcher, {
-    fallbackData: { rows: initialRows },
-    refreshInterval: 10000,
-    revalidateOnFocus: true,
-  });
+  const { data, isValidating } = useSWR<{ rows: LeaderboardRowView[] }>(
+    "/api/leaderboard",
+    fetcher,
+    {
+      fallbackData: { rows: initialRows },
+      refreshInterval: 10000,
+      revalidateOnFocus: true,
+    }
+  );
 
   return (
     <div className="space-y-2">
@@ -29,7 +36,10 @@ export function LiveLeaderboard({
         />
         {isValidating ? "Refreshing…" : "Live · updates every 10s"}
       </div>
-      <LeaderboardTable rows={data?.rows ?? initialRows} currentUserId={currentUserId} />
+      <LeaderboardTable
+        rows={data?.rows ?? initialRows}
+        currentUserId={currentUserId}
+      />
     </div>
   );
 }

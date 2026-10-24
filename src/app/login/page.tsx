@@ -10,7 +10,11 @@ export default async function LoginPage() {
   if (await getSession()) redirect("/dashboard");
 
   return (
-    <Suspense fallback={<div className="mx-auto h-64 w-full max-w-md animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />}>
+    <Suspense
+      fallback={
+        <div className="mx-auto h-64 w-full max-w-md animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
+      }
+    >
       <AuthForm mode="login" />
     </Suspense>
   );
