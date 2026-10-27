@@ -1,0 +1,39 @@
+{
+  "questions": [
+    {
+      "text": "Which license is known as a copyleft license?",
+      "explanation": "The GPL requires derivative works to be released under the same license.",
+      "points": 2,
+      "options": [
+        { "text": "MIT License" },
+        {
+          "text": "GNU General Public License (GPL)",
+          "isCorrect": true
+        },
+        { "text": "Apache License 2.0" },
+        { "text": "BSD 3-Clause" }
+      ]
+    },
+    {
+      "text": "Git was originally created to manage the source code of which project?",
+      "explanation": "Linus Torvalds wrote Git in 2005 to manage the Linux kernel.",
+      "points": 1,
+      "options": [
+        { "text": "The Linux kernel", "isCorrect": true },
+        { "text": "Mozilla Firefox" },
+        { "text": "PostgreSQL" },
+        { "text": "VLC" }
+      ]
+    },
+    {
+      "text": "What does the acronym FOSS stand for?",
+      "points": 1,
+      "options": [
+        { "text": "Free and Open Source Software", "isCorrect": true },
+        { "text": "Fully Optimized Software Suite" },
+        { "text": "Free Operating System Standards" },
+        { "text": "Foundation for Open Software" }
+      ]
+    }
+  ]
+}

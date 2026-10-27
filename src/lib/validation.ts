@@ -61,6 +61,54 @@ export const optionSchema = z.object({
   text: z.string().trim().min(1, "Option text is required").max(500),
 });
 
+export const questionImportSchema = z
+  .object({
+    questions: z
+      .array(
+        z
+          .object({
+            text: z
+              .string()
+              .trim()
+              .min(3, "Question text is too short")
+              .max(1000),
+            explanation: z
+              .string()
+              .trim()
+              .max(1000)
+              .optional()
+              .or(z.literal("")),
+            points: z.coerce.number().int().min(1).max(1000).default(1),
+            options: z
+              .array(
+                z
+                  .object({
+                    text: z
+                      .string()
+                      .trim()
+                      .min(1, "Option text is required")
+                      .max(500),
+                    isCorrect: z.boolean().default(false),
+                  })
+                  .strict()
+              )
+              .min(2, "Each question needs at least 2 options")
+              .max(20, "Each question can have at most 20 options")
+              .refine(
+                (options) =>
+                  options.filter((option) => option.isCorrect).length === 1,
+                {
+                  message: "Each question must have exactly 1 correct option",
+                }
+              ),
+          })
+          .strict()
+      )
+      .min(1, "Add at least one question")
+      .max(500, "A maximum of 500 questions can be imported at once"),
+  })
+  .strict();
+
 export function firstZodError(error: z.ZodError): string {
   return error.issues[0]?.message ?? "Invalid input";
 }

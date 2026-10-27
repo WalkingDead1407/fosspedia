@@ -15,6 +15,13 @@ import { QuizFields } from "@/components/admin/QuizFields";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getQuizPhase } from "@/lib/quiz";
+import JsonUploader from "@/components/JSONUpload";
+
+type QuizQuestion = {
+  question: string;
+  options: string[];
+  answer: string;
+};
 
 export const dynamic = "force-dynamic";
 
@@ -159,18 +166,24 @@ export default async function ManageQuizPage({
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold tracking-tight">
             Questions{" "}
             <span className="text-slate-400 dark:text-slate-500">
               ({quiz.questions.length})
             </span>
           </h2>
-          {hasProblems && (
-            <span className="badge bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30">
-              Fix issues before publishing
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {hasProblems && (
+              <span className="badge bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30">
+                Fix issues before publishing
+              </span>
+            )}
+            <JsonUploader
+              quizId={quiz.id}
+              disabled={phase === "LIVE" || quiz._count.attempts > 0}
+            />
+          </div>
         </div>
 
         {quiz.questions.length === 0 ? (
