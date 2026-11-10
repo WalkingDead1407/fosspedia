@@ -352,7 +352,7 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
                               type="submit"
                               className={`flex w-full items-center justify-center rounded-full border px-6 py-2.5 text-sm font-medium transition-colors ${
                                 isDark
-                                  ? "border-red/ bg-red/ hover:bg-red/ text-gray-200"
+                                  ? "border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20"
                                   : "border-gray-200 bg-gray-50 text-gray-800 hover:bg-gray-100"
                               }`}
                             >
