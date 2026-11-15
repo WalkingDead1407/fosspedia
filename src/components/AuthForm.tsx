@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
 type Mode = "login" | "register";
@@ -16,10 +17,36 @@ const GITHUB_ERRORS: Record<string, string> = {
   github_failed: "Could not sign in with GitHub. Please try again.",
 };
 
+function getSafeRedirectPath(nextPath: string | null): string {
+  const fallback = "/";
+
+  if (
+    !nextPath ||
+    !nextPath.startsWith("/") ||
+    nextPath.startsWith("//") ||
+    nextPath.includes("\\")
+  ) {
+    return fallback;
+  }
+
+  try {
+    const base = new URL("https://redirect-validation.invalid");
+    const target = new URL(nextPath, base);
+
+    if (target.origin !== base.origin) {
+      return fallback;
+    }
+
+    return target.pathname + target.search + target.hash;
+  } catch {
+    return fallback;
+  }
+}
+
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/";
+  const nextPath = getSafeRedirectPath(searchParams.get("next"));
   const oauthError = GITHUB_ERRORS[searchParams.get("error") ?? ""] ?? null;
 
   const [name, setName] = useState("");
@@ -29,7 +56,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [loading, setLoading] = useState(false);
 
   const isRegister = mode === "register";
-
+  const [showPassword, setShowPassword] = useState(false);
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
@@ -39,7 +66,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
       const response = await fetch(`/api/auth/${mode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(isRegister ? { name, email, password } : { email, password }),
+        body: JSON.stringify(
+          isRegister ? { name, email, password } : { email, password }
+        ),
       });
 
       const data = (await response.json()) as { error?: string };
@@ -105,18 +134,36 @@ export function AuthForm({ mode }: { mode: Mode }) {
             <label className="label" htmlFor="password">
               Password
             </label>
-            <input
-              id="password"
-              type="password"
-              className="input"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete={isRegister ? "new-password" : "current-password"}
-              minLength={isRegister ? 8 : undefined}
-              required
-            />
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                className="input pr-10"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete={isRegister ? "new-password" : "current-password"}
+                minLength={isRegister ? 8 : undefined}
+                required
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-700 focus:outline-none"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-5 w-5" />
+                ) : (
+                  <Eye className="h-5 w-5" />
+                )}
+              </button>
+            </div>
+
             {isRegister && (
-              <p className="mt-1 text-xs text-slate-500">At least 8 characters.</p>
+              <p className="mt-1 text-xs text-slate-500">
+                At least 8 characters.
+              </p>
             )}
           </div>
 
@@ -126,14 +173,24 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </p>
           )}
 
-          <button type="submit" className="btn-primary w-full" disabled={loading}>
-            {loading ? "Please wait…" : isRegister ? "Create account" : "Log in"}
+          <button
+            type="submit"
+            className="btn-primary w-full"
+            disabled={loading}
+          >
+            {loading
+              ? "Please wait…"
+              : isRegister
+                ? "Create account"
+                : "Log in"}
           </button>
         </form>
 
         <div className="my-5 flex items-center gap-3">
           <span className="h-px flex-1 bg-border" aria-hidden="true" />
-          <span className="text-xs uppercase tracking-wide text-slate-500">or</span>
+          <span className="text-xs uppercase tracking-wide text-slate-500">
+            or
+          </span>
           <span className="h-px flex-1 bg-border" aria-hidden="true" />
         </div>
 
@@ -160,14 +217,20 @@ export function AuthForm({ mode }: { mode: Mode }) {
           {isRegister ? (
             <>
               Already have an account?{" "}
-              <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+              <Link
+                href="/login"
+                className="font-semibold text-brand-600 hover:underline"
+              >
                 Log in
               </Link>
             </>
           ) : (
             <>
               New here?{" "}
-              <Link href="/register" className="font-semibold text-brand-600 hover:underline">
+              <Link
+                href="/register"
+                className="font-semibold text-brand-600 hover:underline"
+              >
                 Create an account
               </Link>
             </>

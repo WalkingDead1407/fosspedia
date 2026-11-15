@@ -138,11 +138,14 @@ async function validateForPublish(quizId: string): Promise<string | null> {
     },
   });
   if (!quiz) return "Quiz not found";
-  if (quiz.questions.length === 0) return "Add at least one question before publishing";
+  if (quiz.questions.length === 0)
+    return "Add at least one question before publishing";
 
   for (let i = 0; i < quiz.questions.length; i += 1) {
     const question = quiz.questions[i];
-    const correct = question.options.filter((option) => option.isCorrect).length;
+    const correct = question.options.filter(
+      (option) => option.isCorrect
+    ).length;
     if (question.options.length < 2) {
       return `Question ${i + 1} needs at least two options`;
     }
@@ -254,7 +257,11 @@ export async function addOption(formData: FormData) {
   await assertQuizNotLive(quizId, path);
 
   await prisma.option.create({
-    data: { questionId, text: parsed.data.text, order: (last?.order ?? -1) + 1 },
+    data: {
+      questionId,
+      text: parsed.data.text,
+      order: (last?.order ?? -1) + 1,
+    },
   });
 
   revalidatePath(path);
@@ -273,7 +280,10 @@ export async function updateOption(formData: FormData) {
 
   await assertQuizNotLive(quizId, path);
 
-  await prisma.option.update({ where: { id: optionId }, data: { text: parsed.data.text } });
+  await prisma.option.update({
+    where: { id: optionId },
+    data: { text: parsed.data.text },
+  });
   revalidatePath(path);
   redirect(path);
 }
@@ -288,8 +298,14 @@ export async function setCorrectOption(formData: FormData) {
   await assertQuizNotLive(quizId, path);
 
   await prisma.$transaction([
-    prisma.option.updateMany({ where: { questionId }, data: { isCorrect: false } }),
-    prisma.option.update({ where: { id: optionId }, data: { isCorrect: true } }),
+    prisma.option.updateMany({
+      where: { questionId },
+      data: { isCorrect: false },
+    }),
+    prisma.option.update({
+      where: { id: optionId },
+      data: { isCorrect: true },
+    }),
   ]);
 
   revalidatePath(path);
@@ -304,7 +320,8 @@ export async function moveQuestion(formData: FormData) {
   const direction = str(formData, "direction");
   const path = `/admin/quizzes/${quizId}`;
 
-  if (direction !== "up" && direction !== "down") fail(path, "Invalid direction");
+  if (direction !== "up" && direction !== "down")
+    fail(path, "Invalid direction");
 
   await assertQuizNotLive(quizId, path);
 
@@ -317,7 +334,8 @@ export async function moveQuestion(formData: FormData) {
   const neighbour = await prisma.question.findFirst({
     where: {
       quizId,
-      order: direction === "up" ? { lt: question.order } : { gt: question.order },
+      order:
+        direction === "up" ? { lt: question.order } : { gt: question.order },
     },
     orderBy: { order: direction === "up" ? "desc" : "asc" },
     select: { id: true, order: true },
@@ -329,8 +347,14 @@ export async function moveQuestion(formData: FormData) {
   }
 
   await prisma.$transaction([
-    prisma.question.update({ where: { id: question.id }, data: { order: neighbour.order } }),
-    prisma.question.update({ where: { id: neighbour.id }, data: { order: question.order } }),
+    prisma.question.update({
+      where: { id: question.id },
+      data: { order: neighbour.order },
+    }),
+    prisma.question.update({
+      where: { id: neighbour.id },
+      data: { order: question.order },
+    }),
   ]);
 
   revalidatePath(path);
@@ -346,7 +370,8 @@ export async function moveOption(formData: FormData) {
   const direction = str(formData, "direction");
   const path = `/admin/quizzes/${quizId}/questions/${questionId}`;
 
-  if (direction !== "up" && direction !== "down") fail(path, "Invalid direction");
+  if (direction !== "up" && direction !== "down")
+    fail(path, "Invalid direction");
 
   await assertQuizNotLive(quizId, path);
 
@@ -370,8 +395,14 @@ export async function moveOption(formData: FormData) {
   }
 
   await prisma.$transaction([
-    prisma.option.update({ where: { id: option.id }, data: { order: neighbour.order } }),
-    prisma.option.update({ where: { id: neighbour.id }, data: { order: option.order } }),
+    prisma.option.update({
+      where: { id: option.id },
+      data: { order: neighbour.order },
+    }),
+    prisma.option.update({
+      where: { id: neighbour.id },
+      data: { order: option.order },
+    }),
   ]);
 
   revalidatePath(path);

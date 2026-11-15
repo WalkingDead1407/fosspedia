@@ -15,6 +15,13 @@ import { QuizFields } from "@/components/admin/QuizFields";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getQuizPhase } from "@/lib/quiz";
+import JsonUploader from "@/components/JSONUpload";
+
+type QuizQuestion = {
+  question: string;
+  options: string[];
+  answer: string;
+};
 
 export const dynamic = "force-dynamic";
 
@@ -56,7 +63,9 @@ export default async function ManageQuizPage({
   const phase = getQuizPhase(quiz);
 
   const questionProblems = quiz.questions.map((question) => {
-    const correct = question.options.filter((option) => option.isCorrect).length;
+    const correct = question.options.filter(
+      (option) => option.isCorrect
+    ).length;
     if (question.options.length < 2) return "Needs at least 2 options";
     if (correct !== 1) return "Needs exactly 1 correct answer";
     return null;
@@ -68,7 +77,10 @@ export default async function ManageQuizPage({
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/admin" className="text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+          <Link
+            href="/admin"
+            className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400"
+          >
             ← Back to admin
           </Link>
           <div className="mt-2 flex items-center gap-3">
@@ -81,7 +93,10 @@ export default async function ManageQuizPage({
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href={`/admin/quizzes/${quiz.id}/live`} className="btn-secondary">
+          <Link
+            href={`/admin/quizzes/${quiz.id}/live`}
+            className="btn-secondary"
+          >
             Live monitor
           </Link>
           <Link href={`/quiz/${quiz.id}`} className="btn-secondary">
@@ -125,30 +140,50 @@ export default async function ManageQuizPage({
           />
         </div>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Published quizzes are visible to everyone and can be taken during the window. Use{" "}
-          <span className="font-medium">Unpublish</span> to hide it again, or{" "}
-          <span className="font-medium">Archive</span> once it&apos;s done.
+          Published quizzes are visible to everyone and can be taken during the
+          window. Use <span className="font-medium">Unpublish</span> to hide it
+          again, or <span className="font-medium">Archive</span> once it&apos;s
+          done.
         </p>
         <div className="flex flex-wrap gap-2">
           {quiz.status !== "DRAFT" && (
-            <StatusForm quizId={quiz.id} status={quiz.status} target="DRAFT" label="Unpublish" />
+            <StatusForm
+              quizId={quiz.id}
+              status={quiz.status}
+              target="DRAFT"
+              label="Unpublish"
+            />
           )}
           {quiz.status !== "ARCHIVED" && (
-            <StatusForm quizId={quiz.id} status={quiz.status} target="ARCHIVED" label="Archive" />
+            <StatusForm
+              quizId={quiz.id}
+              status={quiz.status}
+              target="ARCHIVED"
+              label="Archive"
+            />
           )}
         </div>
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold tracking-tight">
-            Questions <span className="text-slate-400 dark:text-slate-500">({quiz.questions.length})</span>
-          </h2>
-          {hasProblems && (
-            <span className="badge bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-200 dark:ring-amber-500/30">
-              Fix issues before publishing
+            Questions{" "}
+            <span className="text-slate-400 dark:text-slate-500">
+              ({quiz.questions.length})
             </span>
-          )}
+          </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            {hasProblems && (
+              <span className="badge bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30">
+                Fix issues before publishing
+              </span>
+            )}
+            <JsonUploader
+              quizId={quiz.id}
+              disabled={phase === "LIVE" || quiz._count.attempts > 0}
+            />
+          </div>
         </div>
 
         {quiz.questions.length === 0 ? (
@@ -164,22 +199,31 @@ export default async function ManageQuizPage({
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="font-medium">
-                        <span className="mr-2 text-slate-400 dark:text-slate-500">Q{index + 1}.</span>
+                        <span className="mr-2 text-slate-400 dark:text-slate-500">
+                          Q{index + 1}.
+                        </span>
                         {question.text}
                       </p>
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        {question.options.length} option{question.options.length === 1 ? "" : "s"} ·{" "}
+                        {question.options.length} option
+                        {question.options.length === 1 ? "" : "s"} ·{" "}
                         {question.points} pt{question.points === 1 ? "" : "s"}
                       </p>
                       {problem && (
-                        <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300">⚠ {problem}</p>
+                        <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                          ⚠ {problem}
+                        </p>
                       )}
                     </div>
                     <div className="flex shrink-0 items-start gap-2">
                       <div className="flex flex-col gap-1">
                         <form action={moveQuestion}>
                           <input type="hidden" name="quizId" value={quiz.id} />
-                          <input type="hidden" name="questionId" value={question.id} />
+                          <input
+                            type="hidden"
+                            name="questionId"
+                            value={question.id}
+                          />
                           <input type="hidden" name="direction" value="up" />
                           <button
                             type="submit"
@@ -193,7 +237,11 @@ export default async function ManageQuizPage({
                         </form>
                         <form action={moveQuestion}>
                           <input type="hidden" name="quizId" value={quiz.id} />
-                          <input type="hidden" name="questionId" value={question.id} />
+                          <input
+                            type="hidden"
+                            name="questionId"
+                            value={question.id}
+                          />
                           <input type="hidden" name="direction" value="down" />
                           <button
                             type="submit"
@@ -214,8 +262,15 @@ export default async function ManageQuizPage({
                       </Link>
                       <form action={deleteQuestion}>
                         <input type="hidden" name="quizId" value={quiz.id} />
-                        <input type="hidden" name="questionId" value={question.id} />
-                        <button type="submit" className="btn-danger px-3 py-1.5">
+                        <input
+                          type="hidden"
+                          name="questionId"
+                          value={question.id}
+                        />
+                        <button
+                          type="submit"
+                          className="btn-danger px-3 py-1.5"
+                        >
                           Delete
                         </button>
                       </form>
@@ -245,7 +300,10 @@ export default async function ManageQuizPage({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label className="label" htmlFor="explanation">
-                Explanation <span className="text-slate-400 dark:text-slate-500">(optional)</span>
+                Explanation{" "}
+                <span className="text-slate-400 dark:text-slate-500">
+                  (optional)
+                </span>
               </label>
               <input
                 id="explanation"
@@ -277,9 +335,12 @@ export default async function ManageQuizPage({
       </section>
 
       <section className="card border-red-200 dark:border-red-500/30">
-        <h2 className="text-lg font-semibold text-red-700 dark:text-red-300">Danger zone</h2>
+        <h2 className="text-lg font-semibold text-red-700 dark:text-red-300">
+          Danger zone
+        </h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Deleting a quiz permanently removes its questions and all attempts/scores.
+          Deleting a quiz permanently removes its questions and all
+          attempts/scores.
         </p>
         <form action={deleteQuiz} className="mt-4">
           <input type="hidden" name="quizId" value={quiz.id} />

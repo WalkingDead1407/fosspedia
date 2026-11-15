@@ -41,12 +41,14 @@ describe("buildGithubAuthorizeUrl", () => {
         clientId: "client-id",
         redirectUri: "http://localhost:3000/api/auth/github/callback",
         state: "abc123",
-      }),
+      })
     );
-    expect(url.origin + url.pathname).toBe("https://github.com/login/oauth/authorize");
+    expect(url.origin + url.pathname).toBe(
+      "https://github.com/login/oauth/authorize"
+    );
     expect(url.searchParams.get("client_id")).toBe("client-id");
     expect(url.searchParams.get("redirect_uri")).toBe(
-      "http://localhost:3000/api/auth/github/callback",
+      "http://localhost:3000/api/auth/github/callback"
     );
     expect(url.searchParams.get("scope")).toBe("user:email");
     expect(url.searchParams.get("state")).toBe("abc123");
@@ -83,7 +85,11 @@ describe("pickVerifiedEmail", () => {
 
   it("prefers the primary verified email", () => {
     const list = [
-      emails({ email: "secondary@example.com", verified: true, primary: false }),
+      emails({
+        email: "secondary@example.com",
+        verified: true,
+        primary: false,
+      }),
       emails({ email: "primary@example.com", verified: true, primary: true }),
     ];
     expect(pickVerifiedEmail(list)).toBe("primary@example.com");
@@ -115,14 +121,16 @@ describe("exchangeCodeForToken", () => {
 
   it("posts the code and credentials and returns the access token", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ access_token: "token-1" }), { status: 200 }),
+      new Response(JSON.stringify({ access_token: "token-1" }), {
+        status: 200,
+      })
     );
     vi.stubGlobal("fetch", fetchMock);
 
     const token = await exchangeCodeForToken(
       "code-1",
       "http://localhost:3000/api/auth/github/callback",
-      config,
+      config
     );
     expect(token).toBe("token-1");
 
@@ -141,10 +149,14 @@ describe("exchangeCodeForToken", () => {
   it("throws when GitHub responds with an http error", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(new Response("nope", { status: 400 })),
+      vi.fn().mockResolvedValue(new Response("nope", { status: 400 }))
     );
     await expect(
-      exchangeCodeForToken("bad", "http://localhost:3000/api/auth/github/callback", config),
+      exchangeCodeForToken(
+        "bad",
+        "http://localhost:3000/api/auth/github/callback",
+        config
+      )
     ).rejects.toThrow("status 400");
   });
 
@@ -152,11 +164,17 @@ describe("exchangeCodeForToken", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ error: "bad_verification_code" }), { status: 200 }),
-      ),
+        new Response(JSON.stringify({ error: "bad_verification_code" }), {
+          status: 200,
+        })
+      )
     );
     await expect(
-      exchangeCodeForToken("bad", "http://localhost:3000/api/auth/github/callback", config),
+      exchangeCodeForToken(
+        "bad",
+        "http://localhost:3000/api/auth/github/callback",
+        config
+      )
     ).rejects.toThrow("no access token");
   });
 });
@@ -171,8 +189,8 @@ describe("fetchGithubUserProfile", () => {
           name: "  ",
           avatar_url: "https://avatars.example.com/octocat.png",
         }),
-        { status: 200 },
-      ),
+        { status: 200 }
+      )
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -185,15 +203,23 @@ describe("fetchGithubUserProfile", () => {
     });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://api.github.com/user");
-    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer token-1");
+    expect((init.headers as Record<string, string>).Authorization).toBe(
+      "Bearer token-1"
+    );
   });
 
   it("throws when the payload is missing id or login", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: 42 }), { status: 200 })),
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(JSON.stringify({ id: 42 }), { status: 200 })
+        )
     );
-    await expect(fetchGithubUserProfile("token-1")).rejects.toThrow("missing id or login");
+    await expect(fetchGithubUserProfile("token-1")).rejects.toThrow(
+      "missing id or login"
+    );
   });
 });
 
@@ -201,19 +227,28 @@ describe("fetchGithubEmails", () => {
   it("returns the parsed email list", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify([{ email: "dev@example.com", primary: true, verified: true }]),
-          { status: 200 },
-        ),
-      ),
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(
+            JSON.stringify([
+              { email: "dev@example.com", primary: true, verified: true },
+            ]),
+            { status: 200 }
+          )
+        )
     );
     const emails = await fetchGithubEmails("token-1");
-    expect(emails).toEqual([{ email: "dev@example.com", primary: true, verified: true }]);
+    expect(emails).toEqual([
+      { email: "dev@example.com", primary: true, verified: true },
+    ]);
   });
 
   it("throws on a non-ok response", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 401 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("", { status: 401 }))
+    );
     await expect(fetchGithubEmails("token-1")).rejects.toThrow("status 401");
   });
 });

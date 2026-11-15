@@ -25,7 +25,9 @@ export type LiveSnapshot = {
   generatedAt: string;
 };
 
-export async function getLiveSnapshot(quizId: string): Promise<LiveSnapshot | null> {
+export async function getLiveSnapshot(
+  quizId: string
+): Promise<LiveSnapshot | null> {
   const quiz = await prisma.quiz.findUnique({
     where: { id: quizId },
     select: {
@@ -41,31 +43,32 @@ export async function getLiveSnapshot(quizId: string): Promise<LiveSnapshot | nu
 
   const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
 
-  const [submittedCount, activeRecently, submits, topAttempts] = await Promise.all([
-    prisma.attempt.count({ where: { quizId, status: "SUBMITTED" } }),
-    prisma.answer.findMany({
-      where: { attempt: { quizId }, answeredAt: { gte: fiveMinutesAgo } },
-      select: { attemptId: true },
-      distinct: ["attemptId"],
-    }),
-    prisma.attempt.findMany({
-      where: { quizId, status: "SUBMITTED" },
-      orderBy: { submittedAt: "desc" },
-      take: 15,
-      select: { score: true, submittedAt: true },
-    }),
-    prisma.attempt.findMany({
-      where: { quizId, status: "SUBMITTED" },
-      orderBy: [{ score: "desc" }, { submittedAt: "asc" }],
-      take: 15,
-      select: {
-        score: true,
-        maxScore: true,
-        submittedAt: true,
-        user: { select: { id: true, name: true } },
-      },
-    }),
-  ]);
+  const [submittedCount, activeRecently, submits, topAttempts] =
+    await Promise.all([
+      prisma.attempt.count({ where: { quizId, status: "SUBMITTED" } }),
+      prisma.answer.findMany({
+        where: { attempt: { quizId }, answeredAt: { gte: fiveMinutesAgo } },
+        select: { attemptId: true },
+        distinct: ["attemptId"],
+      }),
+      prisma.attempt.findMany({
+        where: { quizId, status: "SUBMITTED" },
+        orderBy: { submittedAt: "desc" },
+        take: 15,
+        select: { score: true, submittedAt: true },
+      }),
+      prisma.attempt.findMany({
+        where: { quizId, status: "SUBMITTED" },
+        orderBy: [{ score: "desc" }, { submittedAt: "asc" }],
+        take: 15,
+        select: {
+          score: true,
+          maxScore: true,
+          submittedAt: true,
+          user: { select: { id: true, name: true } },
+        },
+      }),
+    ]);
 
   return {
     quiz: {
@@ -85,11 +88,15 @@ export async function getLiveSnapshot(quizId: string): Promise<LiveSnapshot | nu
       name: attempt.user.name,
       score: attempt.score,
       maxScore: attempt.maxScore,
-      submittedAt: attempt.submittedAt ? attempt.submittedAt.toISOString() : null,
+      submittedAt: attempt.submittedAt
+        ? attempt.submittedAt.toISOString()
+        : null,
     })),
     recentSubmissions: submits.map((attempt) => ({
       score: attempt.score,
-      submittedAt: attempt.submittedAt ? attempt.submittedAt.toISOString() : null,
+      submittedAt: attempt.submittedAt
+        ? attempt.submittedAt.toISOString()
+        : null,
     })),
     generatedAt: new Date().toISOString(),
   };

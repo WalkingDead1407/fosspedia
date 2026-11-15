@@ -16,15 +16,23 @@ export async function GET(request: NextRequest) {
 
   const config = githubConfig();
   if (!config) {
-    const from = url.searchParams.get("from") === "/register" ? "/register" : "/login";
-    return NextResponse.redirect(new URL(`${from}?error=github_unconfigured`, url.origin), 303);
+    const from =
+      url.searchParams.get("from") === "/register" ? "/register" : "/login";
+    return NextResponse.redirect(
+      new URL(`${from}?error=github_unconfigured`, url.origin),
+      303
+    );
   }
 
   const state = randomBytes(32).toString("hex");
   const nextPath = safeRedirectPath(url.searchParams.get("next"));
-  const from = url.searchParams.get("from") === "/register" ? "/register" : "/login";
+  const from =
+    url.searchParams.get("from") === "/register" ? "/register" : "/login";
 
-  const redirectUri = new URL("/api/auth/github/callback", url.origin).toString();
+  const redirectUri = new URL(
+    "/api/auth/github/callback",
+    url.origin
+  ).toString();
   const authorizeUrl = buildGithubAuthorizeUrl({
     clientId: config.clientId,
     redirectUri,
@@ -41,7 +49,7 @@ export async function GET(request: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: GITHUB_OAUTH_STATE_MAX_AGE_SECONDS,
-    },
+    }
   );
   return response;
 }

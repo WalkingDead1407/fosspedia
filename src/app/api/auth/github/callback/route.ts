@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { SESSION_COOKIE, createSessionToken, sessionCookieOptions } from "@/lib/auth";
+import {
+  SESSION_COOKIE,
+  createSessionToken,
+  sessionCookieOptions,
+} from "@/lib/auth";
 import {
   GITHUB_STATE_COOKIE,
   exchangeCodeForToken,
@@ -39,7 +43,9 @@ function parseStateCookie(value: string | undefined): OAuthState | null {
 
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
-  const oauthState = parseStateCookie(request.cookies.get(GITHUB_STATE_COOKIE)?.value);
+  const oauthState = parseStateCookie(
+    request.cookies.get(GITHUB_STATE_COOKIE)?.value
+  );
 
   const errorRedirect = (code: string) => {
     const target = new URL(oauthState?.from ?? "/login", url.origin);
@@ -64,7 +70,10 @@ export async function GET(request: NextRequest) {
   if (!code) return errorRedirect("github_failed");
 
   try {
-    const redirectUri = new URL("/api/auth/github/callback", url.origin).toString();
+    const redirectUri = new URL(
+      "/api/auth/github/callback",
+      url.origin
+    ).toString();
     const accessToken = await exchangeCodeForToken(code, redirectUri, config);
     const [profile, emails] = await Promise.all([
       fetchGithubUserProfile(accessToken),
@@ -90,7 +99,10 @@ export async function GET(request: NextRequest) {
       role: user.role,
     });
 
-    const response = NextResponse.redirect(new URL(oauthState.nextPath, url.origin), 303);
+    const response = NextResponse.redirect(
+      new URL(oauthState.nextPath, url.origin),
+      303
+    );
     response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
     response.cookies.delete(GITHUB_STATE_COOKIE);
     return response;

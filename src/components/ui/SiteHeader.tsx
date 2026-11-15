@@ -64,9 +64,10 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
   };
 
-  const navLinks = session?.role === "ADMIN"
-    ? [...NAV_LINKS, { name: "Admin", href: "/admin" }]
-    : NAV_LINKS;
+  const navLinks =
+    session?.role === "ADMIN"
+      ? [...NAV_LINKS, { name: "Admin", href: "/admin" }]
+      : NAV_LINKS;
 
   const isActive = (link: { name: string; href: string }) => {
     if (activeSection) {
@@ -107,7 +108,7 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
     <>
       <AnimatePresence>
         <m.header
-          className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "py-2" : "py-3"}`}
+          className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${scrolled ? "py-2" : "py-3"}`}
           initial={{ y: -100 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.5 }}
@@ -120,24 +121,24 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
           <m.div
             className={`container mx-auto transition-all duration-300 ${
               scrolled
-                ? `mx-4 px-4 py-2 rounded-full border ${getNavbarBg()}`
+                ? `mx-4 rounded-full border px-4 py-2 ${getNavbarBg()}`
                 : `px-4 ${getNavbarBg()}`
             }`}
           >
-            <nav className="flex justify-between items-center">
+            <nav className="flex items-center justify-between">
               {/* Logo and Title - left aligned */}
-              <div className="flex items-center justify-start flex-1 min-w-0">
-                <Link href="/" className="flex items-center space-x-3 min-w-0">
-                  <div className="w-8 h-8 bg-white flex items-center justify-center glow-effect-green rounded-lg flex-shrink-0">
+              <div className="flex min-w-0 flex-1 items-center justify-start">
+                <Link href="/" className="flex min-w-0 items-center space-x-3">
+                  <div className="glow-effect-green flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-white">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/LogoFOSS.webp"
                       alt="FOSS Club"
-                      className="w-8 h-8 object-contain rounded-sm"
+                      className="h-8 w-8 rounded-sm object-contain"
                     />
                   </div>
                   <span
-                    className={`text-lg font-bold tracking-tight truncate z-50 ${isDark ? "text-white" : "text-gray-900"}`}
+                    className={`z-50 truncate text-lg font-bold tracking-tight ${isDark ? "text-white" : "text-gray-900"}`}
                   >
                     FossPedia
                   </span>
@@ -145,19 +146,19 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
               </div>
 
               {/* Desktop Navigation - centered */}
-              <ul className="hidden md:flex items-center space-x-6 justify-center flex-1">
+              <ul className="hidden flex-1 items-center justify-center space-x-6 md:flex">
                 {navLinks.map((link) => {
                   const active = isActive(link);
                   return (
                     <li key={link.name}>
                       <Link
                         href={link.href}
-                        className={`text-sm font-medium transition-colors relative ${getTextColor(active)} ${getHoverClass()}`}
+                        className={`relative text-sm font-medium transition-colors ${getTextColor(active)} ${getHoverClass()}`}
                       >
                         {link.name}
                         {active && (
                           <m.span
-                            className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-green"
+                            className="bg-gradient-green absolute -bottom-1 left-0 right-0 h-0.5"
                             layoutId="navbar-indicator"
                             transition={{ type: "spring", duration: 0.6 }}
                           />
@@ -169,14 +170,14 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
               </ul>
 
               {/* User info, Theme toggle and mobile menu button - right aligned */}
-              <div className="flex items-center space-x-3 z-50 justify-end flex-1">
+              <div className="z-50 flex flex-1 items-center justify-end space-x-3">
                 {session ? (
-                  <div className="hidden md:flex items-center space-x-3">
+                  <div className="hidden items-center space-x-3 md:flex">
                     <span
-                      className={`text-xs font-medium px-2.5 py-1 rounded-full border ${
+                      className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
                         isDark
-                          ? "bg-white/5 border-white/10 text-gray-300"
-                          : "bg-gray-100 border-gray-200 text-gray-700"
+                          ? "border-white/10 bg-white/5 text-gray-300"
+                          : "border-gray-200 bg-gray-100 text-gray-700"
                       }`}
                     >
                       {session.name}
@@ -184,32 +185,32 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
                     <form action="/api/auth/logout" method="post">
                       <button
                         type="submit"
-                        className={`flex items-center text-xs font-medium px-3 py-1.5 rounded-full border transition-colors ${
+                        className={`flex items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                           isDark
                             ? "border-white/15 text-gray-300 hover:bg-white/10 hover:text-white"
                             : "border-gray-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900"
                         }`}
                       >
-                        <LogOut className="h-3.5 w-3.5 mr-1" />
+                        <LogOut className="mr-1 h-3.5 w-3.5" />
                         Log out
                       </button>
                     </form>
                   </div>
                 ) : (
-                  <div className="hidden md:flex items-center space-x-3">
+                  <div className="hidden items-center space-x-3 md:flex">
                     <Link
                       href="/login"
-                      className={`text-sm font-medium transition-colors px-3 py-1.5 rounded-full ${
+                      className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
                         isDark
-                          ? "text-gray-300 hover:text-white hover:bg-white/5"
-                          : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
+                          ? "text-gray-300 hover:bg-white/5 hover:text-white"
+                          : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
                       }`}
                     >
                       Log in
                     </Link>
                     <Link
                       href="/register"
-                      className="px-4 py-2 bg-gradient-green text-white rounded-full text-sm font-medium hover:opacity-90 transition-opacity btn-glow whitespace-nowrap"
+                      className="bg-gradient-green btn-glow whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
                     >
                       Get started
                     </Link>
@@ -218,10 +219,10 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
 
                 <button
                   onClick={toggleTheme}
-                  className={`p-2 rounded-full transition-colors btn-glow ${
+                  className={`btn-glow rounded-full p-2 transition-colors ${
                     isDark
-                      ? "text-gray-300 hover:text-green-400 hover:bg-gray-800"
-                      : "text-gray-700 hover:text-green-500 hover:bg-gray-100"
+                      ? "text-gray-300 hover:bg-gray-800 hover:text-green-400"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-green-500"
                   }`}
                   aria-label="Toggle theme"
                 >
@@ -238,14 +239,18 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
 
                 <button
                   onClick={toggleMenu}
-                  className={`md:hidden p-2 rounded-full transition-colors ${
+                  className={`rounded-full p-2 transition-colors md:hidden ${
                     isDark
-                      ? "text-gray-300 hover:text-green-400 hover:bg-gray-800"
-                      : "text-gray-700 hover:text-green-500 hover:bg-gray-100"
+                      ? "text-gray-300 hover:bg-gray-800 hover:text-green-400"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-green-500"
                   }`}
                   aria-label="Toggle menu"
                 >
-                  {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                  {isOpen ? (
+                    <X className="h-6 w-6" />
+                  ) : (
+                    <Menu className="h-6 w-6" />
+                  )}
                 </button>
               </div>
             </nav>
@@ -259,7 +264,7 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
           <>
             {/* Backdrop */}
             <m.div
-              className="fixed inset-0 bg-black/60 z-[100] backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm md:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -268,33 +273,33 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
             />
             {/* Menu Panel */}
             <m.div
-              className="fixed top-0 left-0 right-0 bottom-0 z-[101] flex items-center justify-center p-6 md:hidden"
+              className="fixed bottom-0 left-0 right-0 top-0 z-[101] flex items-center justify-center p-6 md:hidden"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.3 }}
             >
               <div
-                className={`relative rounded-2xl shadow-2xl px-6 py-8 w-full max-w-sm flex flex-col items-center border ${
+                className={`relative flex w-full max-w-sm flex-col items-center rounded-2xl border px-6 py-8 shadow-2xl ${
                   isDark
-                    ? "bg-black border-white/10"
-                    : "bg-white border-gray-200"
+                    ? "border-white/10 bg-black"
+                    : "border-gray-200 bg-white"
                 }`}
               >
                 {/* Close button */}
                 <button
                   onClick={toggleMenu}
-                  className={`absolute top-4 right-4 p-2 rounded-full transition-colors ${
+                  className={`absolute right-4 top-4 rounded-full p-2 transition-colors ${
                     isDark
-                      ? "text-gray-400 hover:text-white hover:bg-white/10"
-                      : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
+                      ? "text-gray-400 hover:bg-white/10 hover:text-white"
+                      : "text-gray-500 hover:bg-gray-100 hover:text-gray-900"
                   }`}
                   aria-label="Close menu"
                 >
                   <X className="h-5 w-5" />
                 </button>
 
-                <ul className="flex flex-col items-center space-y-5 mt-4 w-full">
+                <ul className="mt-4 flex w-full flex-col items-center space-y-5">
                   {navLinks.map((link, index) => {
                     const active = isActive(link);
                     return (
@@ -314,20 +319,23 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
                       </m.li>
                     );
                   })}
-                  <div className="pt-4 flex flex-col gap-3 w-full items-center">
+                  <div className="flex w-full flex-col items-center gap-3 pt-4">
                     {session ? (
                       <>
                         <m.div
                           initial={{ y: 20, opacity: 0 }}
                           animate={{ y: 0, opacity: 1 }}
                           transition={{ duration: 0.3, delay: 0.2 }}
-                          className={`text-sm font-medium px-4 py-1.5 rounded-full border ${
+                          className={`rounded-full border px-4 py-1.5 text-sm font-medium ${
                             isDark
-                              ? "bg-white/5 border-white/10 text-gray-300"
-                              : "bg-gray-100 border-gray-200 text-gray-700"
+                              ? "border-white/10 bg-white/5 text-gray-300"
+                              : "border-gray-200 bg-gray-100 text-gray-700"
                           }`}
                         >
-                          Signed in as <span className="font-semibold">{session.name.split(" ")[0]}</span>
+                          Signed in as{" "}
+                          <span className="font-semibold">
+                            {session.name.split(" ")[0]}
+                          </span>
                         </m.div>
                         <m.div
                           initial={{ y: 20, opacity: 0 }}
@@ -335,16 +343,20 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
                           transition={{ duration: 0.3, delay: 0.25 }}
                           className="w-full"
                         >
-                          <form action="/api/auth/logout" method="post" className="w-full">
+                          <form
+                            action="/api/auth/logout"
+                            method="post"
+                            className="w-full"
+                          >
                             <button
                               type="submit"
-                              className={`w-full py-2.5 px-6 rounded-full text-sm font-medium border flex items-center justify-center transition-colors ${
+                              className={`flex w-full items-center justify-center rounded-full border px-6 py-2.5 text-sm font-medium transition-colors ${
                                 isDark
-                                  ? "border-red/ bg-red/ text-gray-200 hover:bg-red/"
+                                  ? "border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20"
                                   : "border-gray-200 bg-gray-50 text-gray-800 hover:bg-gray-100"
                               }`}
                             >
-                              <LogOut className="h-4 w-4 mr-2" />
+                              <LogOut className="mr-2 h-4 w-4" />
                               Log out
                             </button>
                           </form>
@@ -360,7 +372,7 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
                         >
                           <Link
                             href="/register"
-                            className="w-full text-center px-6 py-2.5 bg-gradient-green text-white rounded-full text-base font-medium hover:opacity-90 transition-opacity block btn-glow"
+                            className="bg-gradient-green btn-glow block w-full rounded-full px-6 py-2.5 text-center text-base font-medium text-white transition-opacity hover:opacity-90"
                             onClick={toggleMenu}
                           >
                             Get started
@@ -374,14 +386,14 @@ export default function Navbar({ activeSection, session }: NavbarProps) {
                         >
                           <Link
                             href="/login"
-                            className={`w-full text-center px-6 py-2.5 rounded-full text-base font-medium border flex items-center justify-center transition-colors ${
+                            className={`flex w-full items-center justify-center rounded-full border px-6 py-2.5 text-center text-base font-medium transition-colors ${
                               isDark
                                 ? "border-white/15 text-gray-200 hover:bg-white/10"
                                 : "border-gray-200 text-gray-800 hover:bg-gray-100"
                             }`}
                             onClick={toggleMenu}
                           >
-                            <LogIn className="h-4 w-4 mr-2" />
+                            <LogIn className="mr-2 h-4 w-4" />
                             Log in
                           </Link>
                         </m.div>

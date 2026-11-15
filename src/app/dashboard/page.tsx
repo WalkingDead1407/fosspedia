@@ -47,7 +47,9 @@ export default async function DashboardPage() {
   ]);
 
   const live = quizzes.filter((quiz) => getQuizPhase(quiz, now) === "LIVE");
-  const upcoming = quizzes.filter((quiz) => getQuizPhase(quiz, now) === "UPCOMING");
+  const upcoming = quizzes.filter(
+    (quiz) => getQuizPhase(quiz, now) === "UPCOMING"
+  );
   const ended = quizzes
     .filter((quiz) => ["ENDED", "ARCHIVED"].includes(getQuizPhase(quiz, now)))
     .sort((a, b) => new Date(b.endAt).getTime() - new Date(a.endAt).getTime());
@@ -59,29 +61,44 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">HI, {session.name} </h1>
-        <p className="mt-1 text-slate-500 dark:text-slate-400">Your quizzes, results and standing at a glance.</p>
+        <h1 className="text-3xl font-bold tracking-tight">
+          HI, {session.name}{" "}
+        </h1>
+        <p className="mt-1 text-slate-500 dark:text-slate-400">
+          Your quizzes, results and standing at a glance.
+        </p>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-4">
-        <StatCard label="Global rank" value={globalRank ? `#${globalRank}` : "—"} />
+        <StatCard
+          label="Global rank"
+          value={globalRank ? `#${globalRank}` : "—"}
+        />
         <StatCard label="Total points" value={String(totalScore)} />
         <StatCard label="Quizzes taken" value={String(quizzesTaken)} />
         <StatCard
           label="Accuracy"
-          value={totalMax > 0 ? `${Math.round((totalScore / totalMax) * 100)}%` : "—"}
+          value={
+            totalMax > 0 ? `${Math.round((totalScore / totalMax) * 100)}%` : "—"
+          }
         />
       </section>
 
       {live.length > 0 && (
-        <QuizSection title="Live now" accent="text-emerald-700 dark:text-emerald-300">
+        <QuizSection
+          title="Live now"
+          accent="text-emerald-700 dark:text-emerald-300"
+        >
           {live.map((quiz) => (
             <QuizCard
               key={quiz.id}
               quiz={quiz}
               action={
                 quiz.attempts[0]?.status === "SUBMITTED" ? (
-                  <Link href={`/quiz/${quiz.id}/results`} className="btn-secondary">
+                  <Link
+                    href={`/quiz/${quiz.id}/results`}
+                    className="btn-secondary"
+                  >
                     View result
                   </Link>
                 ) : (
@@ -122,7 +139,9 @@ export default async function DashboardPage() {
 
       <QuizSection title="Past quizzes">
         {ended.length === 0 ? (
-          <div className="card text-center text-slate-500 dark:text-slate-400">No past quizzes yet.</div>
+          <div className="card text-center text-slate-500 dark:text-slate-400">
+            No past quizzes yet.
+          </div>
         ) : (
           ended.map((quiz) => {
             const attempt = quiz.attempts[0];
@@ -131,8 +150,13 @@ export default async function DashboardPage() {
                 key={quiz.id}
                 quiz={quiz}
                 action={
-                  <Link href={`/quiz/${quiz.id}/results`} className="btn-secondary">
-                    {attempt?.status === "SUBMITTED" ? "See results" : "See answers"}
+                  <Link
+                    href={`/quiz/${quiz.id}/results`}
+                    className="btn-secondary"
+                  >
+                    {attempt?.status === "SUBMITTED"
+                      ? "See results"
+                      : "See answers"}
                   </Link>
                 }
                 footer={
@@ -154,7 +178,9 @@ export default async function DashboardPage() {
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="card">
-      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+        {label}
+      </p>
       <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
     </div>
   );
@@ -171,7 +197,9 @@ function QuizSection({
 }) {
   return (
     <section className="space-y-3">
-      <h2 className={`text-xl font-bold tracking-tight ${accent ?? ""}`}>{title}</h2>
+      <h2 className={`text-xl font-bold tracking-tight ${accent ?? ""}`}>
+        {title}
+      </h2>
       <div className="grid gap-4 sm:grid-cols-2">{children}</div>
     </section>
   );
@@ -202,11 +230,16 @@ function QuizCard({
       <div className="flex items-center justify-between gap-3">
         <PhaseBadge phase={phase} />
         <span className="text-xs text-slate-500 dark:text-slate-400">
-          {quiz._count.questions} question{quiz._count.questions === 1 ? "" : "s"}
+          {quiz._count.questions} question
+          {quiz._count.questions === 1 ? "" : "s"}
         </span>
       </div>
       <h3 className="mt-3 text-lg font-semibold">{quiz.title}</h3>
-      {quiz.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">{quiz.description}</p>}
+      {quiz.description && (
+        <p className="mt-1 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">
+          {quiz.description}
+        </p>
+      )}
       <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
         {formatDateTime(quiz.startAt)} — {formatDateTime(quiz.endAt)}
       </p>

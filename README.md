@@ -1,52 +1,41 @@
 # FossPedia Quiz System
 
-A scheduled **live quiz** platform built with Next.js.
-Organisers (admins) create quizzes with a start/end window, participants take part while the
-window is open, and **results, correct answers and leaderboards are revealed only after the
-window closes**.
+A scheduled live quiz platform built with Next.js.
+Organisers create quizzes with a start/end window, participants take part while the window is open,
+and results, correct answers, and leaderboards are hidden until the quiz closes.
 
 ---
 
 ## Features
 
-- **Email/password accounts** with hashed passwords (`bcryptjs`) and signed, HTTP-only session
-  cookies (`jose`).
-- **GitHub sign-in** (optional) on `/login` and `/register`, with automatic linking to an
-  existing account when GitHub has verified the same email.
-- **Scheduled quizzes** — every quiz has an `opens`/`closes` window shown in **IST** (UTC+5:30).
-  Phases: `DRAFT`, `UPCOMING`, `LIVE`, `ENDED`, `ARCHIVED`.
-- **Live participant flow** — start/resume an attempt, autosaved answers, countdown timer and
-  automatic submit when the timer expires.
-- **Gated results** — scores, per-question feedback and correct answers stay hidden until the
-  window closes. Admins can preview at any time.
-- **Leaderboards** — a per-quiz leaderboard and a global leaderboard that only counts finished
-  quizzes. Both auto-refresh live.
-- **Admin console** — create/edit quizzes, add/edit questions and options, mark the correct
-  option, reorder questions and options, validate before publishing, and a **live monitor** that
-  polls participants/scores every 4 seconds.
-- **Role-based access** — the first registered account becomes an admin; `/admin` is blocked for
-  regular users (also enforced in middleware).
+- **Email/password authentication** using bcrypt and signed HTTP-only JWT session cookies.
+- **GitHub sign-in** (optional) on `/login` and `/register`, linking to an existing account when GitHub has verified the same email.
+- **Role-based access**: the first registered user becomes an admin, and non-admins are redirected away from `/admin`.
+- **Time-based quiz lifecycle**: quizzes are scheduled in IST (UTC+5:30), derive `UPCOMING`/`LIVE`/`ENDED` phases, and can be placed in `ARCHIVED` once complete.
+- **Participant flow**: start or resume an attempt, autosave answers, show a live countdown, and auto-submit when the timer expires.
+- **Result gating**: scores, ranks, per-question feedback, and correct answers remain hidden until the quiz window closes.
+- **Leaderboard**: a per-quiz leaderboard and a global leaderboard, with automatic polling and result release checks.
+- **Admin console**: create/edit quizzes, [or directly import (format) ](https://github.com/thefossclub/FOSSPedia/blob/main/example/quiz.json) and manage questions/options, reorder items, validate before publishing, and monitor live participation in a poll-based admin panel.
+- **Live monitor**: polls every 4 seconds and shows participant, submitted, in-progress, and recent-activity counters plus the current top scores.
 
 ## Tech stack
 
-| Layer     | Choice                                   |
-| --------- | ---------------------------------------- |
-| Framework | Next.js 15 (App Router, React 19)        |
-| Database  | PostgreSQL (Supabase or local Docker)    |
-| ORM       | Prisma 6                                 |
-| Auth      | `jose` JWT cookies + `bcryptjs`, optional GitHub OAuth |
-| Data      | SWR for polling live views               |
-| UI        | Tailwind CSS                             |
+| Layer        | Choice                                |
+| ------------ | ------------------------------------- |
+| Framework    | Next.js 15 / App Router               |
+| UI           | React 19 + Tailwind CSS               |
+| Database     | PostgreSQL via Prisma                 |
+| Auth         | `bcryptjs` + `jose` session tokens    |
+| Live polling | SWR and server-side polling endpoints |
+| Validation   | Zod                                   |
 
 ---
 
 ## Prerequisites
 
-- **Node.js 18.18+** (Node 20+ recommended) and npm.
-- A **PostgreSQL database**. Pick one:
-  - **Supabase** (hosted) — use the *direct* connection string, or
-  - **Local Docker** — a `docker-compose.yml` is included (Postgres 18 on port 5432), or
-  - Any other reachable PostgreSQL instance.
+- Node.js 18.18+ or newer (or Bun 1.1+)
+- Bun
+- A PostgreSQL database connection (local Postgres, Docker, or Supabase)
 
 ---
 
@@ -55,194 +44,147 @@ window closes**.
 ### 1. Install dependencies
 
 ```bash
-npm install
+bun install
 ```
 
 ### 2. Configure environment variables
 
-```bash
-cp .env.example .env
-```
-
-Then edit `.env`:
-
-| Variable              | Required | Notes                                                                 |
-| --------------------- | -------- | --------------------------------------------------------------------- |
-| `DATABASE_URL`        | yes      | PostgreSQL connection string.                                         |
-| `AUTH_SECRET`         | yes      | Long random string used to sign session cookies.                      |
-| `AUTH_GITHUB_ID`      | no       | GitHub OAuth app client id, enables "Sign in with GitHub".            |
-| `AUTH_GITHUB_SECRET`  | no       | GitHub OAuth app client secret.                                      |
-| `SEED_ADMIN_EMAIL`    | no       | Admin login created by the seed (default `admin@example.com`).        |
-| `SEED_ADMIN_PASSWORD` | no       | Admin password (default `admin12345`).                               |
-| `SEED_ADMIN_NAME`     | no       | Admin display name (default `Quiz Admin`).                           |
-
-Generate a secret with:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-**Supabase:** in the Supabase dashboard go to
-*Project Settings → Database → Connection string → "Direct connection"* (port `5432`) and paste it
-as `DATABASE_URL`. The direct (non-pooled) URL is the most reliable for `db push`/migrations.
-
-Then set in `.env`:
+Create a `.env` file in the project root and set:
 
 ```env
-DATABASE_URL="postgresql://quiz:quiz@localhost:5432/quiz?schema=public"
+DATABASE_URL="postgresql://user:password@host:5432/dbname?schema=public"
+AUTH_SECRET="replace-with-a-long-random-string"
+AUTH_GITHUB_ID=""
+AUTH_GITHUB_SECRET=""
+SEED_ADMIN_EMAIL="admin@example.com"
+SEED_ADMIN_PASSWORD="admin12345"
+SEED_ADMIN_NAME="Quiz Admin"
 ```
 
+Generate a strong secret with:
+
+```bash
+bun -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+For Supabase, use the direct connection string (port `5432`) instead of the pooled connection string when running Prisma migrations or `db push`.
 
 ### 3. Create the database schema
 
 ```bash
-npm run db:push        # quick: sync schema without migration history
-# or, for a tracked migration:
-npm run db:migrate
+bun run db:push
+# or
+bun run db:migrate
 ```
-
-The repo ships Prisma migrations (`prisma/migrations`). On a brand new database
-`npm run db:migrate` applies them in order. On a database that was already created
-with `db:push`, keep using `db:push`; it applies the same schema changes
-(`OAuthAccount` table, nullable `User.passwordHash`, new `User.image` column).
 
 ### 4. Seed demo data
 
 ```bash
-npm run seed (optional)
+bun run seed
 ```
 
-This creates:
+This creates the default demo users and quizzes:
 
-| Account                | Password       | Role          |
-| ---------------------- | -------------- | ------------- |
-| `admin@example.com`    | `admin12345`   | ADMIN         |
-| `alice@example.com`    | `password123`  | USER          |
-| `bob@example.com`      | `password123`  | USER          |
-| `carol@example.com`    | `password123`  | USER          |
+| Account             | Password      | Role    |
+| ------------------- | ------------- | ------- |
+| `admin@example.com` | `admin12345`  | `ADMIN` |
+| `alice@example.com` | `password123` | `USER`  |
+| `bob@example.com`   | `password123` | `USER`  |
+| `carol@example.com` | `password123` | `USER`  |
 
-…plus three quizzes:
+The seeded content includes:
 
-1. **FOSS Fundamentals — Demo (ended)** — already closed, has scores, so results and the
-   leaderboard are populated immediately.
-2. **Saturday Live Quiz — Demo (live now)** — open right now (2 hours from seed time).
-3. **Upcoming Saturday Quiz — Demo (draft)** — a draft scheduled for the next Saturday, 18:00–21:00 IST.
+1. **FOSS Fundamentals — Demo (ended)** — an already closed published quiz with scores and leaderboard entries.
+2. **Saturday Live Quiz — Demo (live now)** — a published quiz currently within its live window.
+3. **Upcoming Saturday Quiz — Demo** — a draft quiz scheduled for the next Saturday window.
 
-> The seed is idempotent: re-running it deletes and recreates the demo quizzes by title.
+> The seed script is idempotent: it removes and recreates demo quiz data by title.
 
-### 5. To check Database
+### 5. Inspect the database
+
 ```bash
-npx prisma studio
+bun run db:studio
 ```
 
 ### 6. Run the app
 
 ```bash
-npm run dev            # development server → http://localhost:3000
+bun dev
 ```
 
-For a production check:
+Then open http://localhost:3000.
+
+For a production-style check:
 
 ```bash
-npm run build
-npm run start          # → http://localhost:3000
+bun run build
+bun run start
 ```
 
 ### 7. GitHub sign-in (optional)
 
-Both `/login` and `/register` offer a "Sign in with GitHub" button once the
-`AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET` environment variables are set.
+Both `/login` and `/register` show a **Sign in with GitHub** button once `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET` are set.
 
-#### Create the GitHub OAuth app
+1. Go to <https://github.com/settings/developers> and create an OAuth app.
+2. Set the **Authorization callback URL** to `<your-origin>/api/auth/github/callback` (local: `http://localhost:3000/api/auth/github/callback`).
+3. Copy the client id and the generated client secret into `.env` as `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`, then restart the dev server.
+4. For production, add the production callback URL to the same app or register a second app.
 
-1. Go to <https://github.com/settings/developers> and click **New OAuth App**
-   (or **Register a new application**).
-2. Fill in:
-   - **Application name**: anything, e.g. `FOSSPedia local`
-   - **Homepage URL**: your origin, e.g. `http://localhost:3000`
-   - **Authorization callback URL**: `<your-origin>/api/auth/github/callback`,
-     e.g. `http://localhost:3000/api/auth/github/callback`
-3. Register the app, then click **Generate a new client secret**.
-4. Put the client id and secret in `.env`:
+Account linking rules:
 
-   ```env
-   AUTH_GITHUB_ID="Iv1.xxxxxxxxxxxxxxxx"
-   AUTH_GITHUB_SECRET="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-   ```
-
-5. Restart `npm run dev` and open `/login`. If the button is missing, the
-   variables are not loaded; a click then shows a configuration error.
-
-For production, register a second OAuth app with your deployed origin as the
-callback URL, or add the production callback URL to the same app.
-
-#### How accounts are linked
-
-- A GitHub identity is stored per provider account (`OAuthAccount` table), so
-  repeated sign-ins reuse the same user and never create duplicates.
-- A GitHub sign-in whose email is **verified by GitHub** and matches an existing
-  local account links that account. GitHub only reports an email as verified
-  after confirming inbox ownership, which proves the local account belongs to
-  the same person. Existing profile fields and the password are never changed.
-- If the GitHub account has no verified email, sign-in fails safely with a clear
-  message and nothing is written.
-- New GitHub users get a regular account with the GitHub display name (or
-  username) and avatar. GitHub sign-ins never create admin accounts; the first
-  admin is always the first password-registered (or seeded) account.
-
-#### Test it locally
-
-1. Start the dev server and open `/register`.
-2. Click **Sign in with GitHub**, authorize the app, and confirm you land on the
-   dashboard with a session (`/api/me` shows your user).
-3. Sign out and repeat: the same user is signed in, no duplicate account is
-   created (`npm run db:studio` to inspect `User` and `OAuthAccount`).
-4. Register a normal account first, then sign in with a GitHub account whose
-   verified email matches it: the existing account is linked and kept.
+- A GitHub identity is stored per provider account, so repeated sign-ins reuse the same user instead of creating duplicates.
+- An existing local account is linked only when GitHub reports the same email as **verified**, which proves inbox ownership. Existing profile fields and the password are never changed.
+- Without a verified email the sign-in fails safely and nothing is written.
+- New GitHub users get the GitHub display name (or username) and avatar. GitHub sign-ins never create admin accounts.
 
 ---
 
-### Automated checks
+## Automated checks
 
-Run these first — they must all pass:
+Run the repo checks before changing code or validating a release:
 
 ```bash
-npm run lint           # ESLint (next/core-web-vitals + TypeScript)
-npx tsc --noEmit       # TypeScript type check
-npm test               # Vitest unit tests
-npm run build          # production build
-npm run db:studio      # optional: inspect data at http://localhost:5555
+bun run lint
+bun run typecheck
+bun run test
+bun run build
 ```
 
-Expected: no ESLint warnings/errors, no type errors, passing tests, and a successful build.
+Optional development checks:
+
+```bash
+bun run format:check
+bun run db:studio
+```
+
+Expected result: no lint errors, no TypeScript errors, and a successful Next.js production build.
 
 ## Project structure
 
-```
+```bash
 prisma/
-  schema.prisma        # User, OAuthAccount, Quiz, Question, Option, Attempt, Answer
-  seed.ts              # demo users + quizzes
+  schema.prisma        # Prisma models for users, quizzes, questions, options, attempts, and answers
+  seed.ts              # demo users and demo quiz data
 src/
   app/
-    api/               # auth (password + GitHub OAuth), attempts, leaderboard, admin live routes
-    admin/             # admin console + server actions (actions.ts)
-    dashboard/         # participant home
-    quiz/[id]/         # take quiz + results pages
-    leaderboard/       # global leaderboard
-  components/          # shared UI (QuizRunner, LiveMonitor, Countdown, …)
-  lib/                 # prisma, auth, jwt, github, quiz phases, validation, leaderboard, live
-  middleware.ts        # route protection + admin gating
+    api/               # auth, attempts, leaderboard, and admin/live API routes
+    admin/             # admin console and server actions
+    dashboard/         # participant dashboard
+    quiz/[id]/         # quiz-taking and results pages
+    leaderboard/       # leaderboard view
+  components/          # shared UI such as countdown, quiz runner, and live monitor
+  lib/                 # auth, jwt, quiz phase helpers, validation, leaderboard, and live snapshot logic
+  middleware.ts        # route protection and admin-only gating
 ```
 
 ## Troubleshooting
 
-- **`AUTH_SECRET environment variable is required in production`** — set `AUTH_SECRET` in `.env`
-  (a dev fallback is used only outside production).
-- **`Can't reach database server`** — check `DATABASE_URL`. For Supabase use the **direct**
-  connection (port `5432`), not the pooler, when running `db push`/migrations.
-- **`npm run lint` asks to create a config** — the repo ships `.eslintrc.json`; make sure you ran
-  `npm install` so `eslint`/`eslint-config-next` are present.
-- **Times look off by a few hours** — all schedule times are shown and entered in **IST**
-  (UTC+5:30). Enter schedule times as IST in the admin form.
-- **No quizzes on the home page** — only `PUBLISHED` quizzes appear. Publish a quiz from the admin
-  console, or run `npm run seed`.
+- **`AUTH_SECRET environment variable is required in production`** — add `AUTH_SECRET` to `.env` before deploying.
+- **`Can't reach database server`** — confirm `DATABASE_URL` points to the direct Postgres connection and not a pooler endpoint.
+- **Times look off by a few hours** — all quiz windows are entered and displayed in IST (UTC+5:30).
+- **No quizzes on the dashboard** — only `PUBLISHED` quizzes appear for participants. Publish a quiz in the admin console or run `bun run seed`.
+- **Admin pages redirect to `/dashboard`** — only the admin role is permitted inside `/admin`.
+
+---
+
+## Contributors

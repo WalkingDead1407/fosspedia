@@ -22,7 +22,8 @@ export function githubConfig(): GithubConfig | null {
 /** Only allow same-origin relative paths so a forged `next` cannot cause an open redirect. */
 export function safeRedirectPath(path: string | null | undefined): string {
   if (!path) return "/";
-  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) return "/";
+  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\"))
+    return "/";
   return path;
 }
 
@@ -39,12 +40,16 @@ export function buildGithubAuthorizeUrl(input: {
   return url.toString();
 }
 
-export type GithubEmail = { email: string; primary: boolean; verified: boolean };
+export type GithubEmail = {
+  email: string;
+  primary: boolean;
+  verified: boolean;
+};
 
 export async function exchangeCodeForToken(
   code: string,
   redirectUri: string,
-  config: GithubConfig,
+  config: GithubConfig
 ): Promise<string> {
   const response = await fetch(TOKEN_URL, {
     method: "POST",
@@ -60,9 +65,14 @@ export async function exchangeCodeForToken(
     }),
   });
   if (!response.ok) {
-    throw new Error(`GitHub token exchange failed with status ${response.status}`);
+    throw new Error(
+      `GitHub token exchange failed with status ${response.status}`
+    );
   }
-  const data = (await response.json()) as { access_token?: string; error?: unknown };
+  const data = (await response.json()) as {
+    access_token?: string;
+    error?: unknown;
+  };
   if (typeof data.access_token !== "string") {
     throw new Error("GitHub token exchange returned no access token");
   }
@@ -78,7 +88,10 @@ export type GithubUserProfile = {
 
 async function githubApi<T>(url: string, accessToken: string): Promise<T> {
   const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/vnd.github+json" },
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      Accept: "application/vnd.github+json",
+    },
   });
   if (!response.ok) {
     throw new Error(`GitHub API request failed with status ${response.status}`);
@@ -86,7 +99,9 @@ async function githubApi<T>(url: string, accessToken: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function fetchGithubUserProfile(accessToken: string): Promise<GithubUserProfile> {
+export async function fetchGithubUserProfile(
+  accessToken: string
+): Promise<GithubUserProfile> {
   const data = await githubApi<{
     id?: number;
     login?: string;
@@ -104,7 +119,9 @@ export async function fetchGithubUserProfile(accessToken: string): Promise<Githu
   };
 }
 
-export async function fetchGithubEmails(accessToken: string): Promise<GithubEmail[]> {
+export async function fetchGithubEmails(
+  accessToken: string
+): Promise<GithubEmail[]> {
   return githubApi<GithubEmail[]>(EMAILS_URL, accessToken);
 }
 

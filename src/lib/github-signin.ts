@@ -13,8 +13,7 @@ export type GithubSigninProfile = GithubUserProfile & {
 };
 
 export type GithubSigninResult =
-  | { ok: true; userId: string }
-  | { ok: false; code: "email_missing" };
+  { ok: true; userId: string } | { ok: false; code: "email_missing" };
 
 export function isUniqueConstraintError(error: unknown): boolean {
   return (
@@ -34,12 +33,15 @@ export function isUniqueConstraintError(error: unknown): boolean {
  */
 export async function resolveGithubUser(
   db: PrismaClient,
-  profile: GithubSigninProfile,
+  profile: GithubSigninProfile
 ): Promise<GithubSigninResult> {
   const providerAccountId = String(profile.id);
 
   const accountWhere = {
-    provider_providerAccountId: { provider: GITHUB_PROVIDER, providerAccountId },
+    provider_providerAccountId: {
+      provider: GITHUB_PROVIDER,
+      providerAccountId,
+    },
   };
   const existingAccount = await db.oAuthAccount.findUnique({
     where: accountWhere,
@@ -57,7 +59,9 @@ export async function resolveGithubUser(
   });
   if (existingUser) {
     try {
-      await db.oAuthAccount.create({ data: { ...accountData, userId: existingUser.id } });
+      await db.oAuthAccount.create({
+        data: { ...accountData, userId: existingUser.id },
+      });
       return { ok: true, userId: existingUser.id };
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error;
@@ -83,7 +87,9 @@ export async function resolveGithubUser(
         },
         select: { id: true },
       });
-      await tx.oAuthAccount.create({ data: { ...accountData, userId: user.id } });
+      await tx.oAuthAccount.create({
+        data: { ...accountData, userId: user.id },
+      });
       return user;
     });
     return { ok: true, userId: created.id };
@@ -96,7 +102,9 @@ export async function resolveGithubUser(
     });
     if (!racedUser) throw error;
     try {
-      await db.oAuthAccount.create({ data: { ...accountData, userId: racedUser.id } });
+      await db.oAuthAccount.create({
+        data: { ...accountData, userId: racedUser.id },
+      });
       return { ok: true, userId: racedUser.id };
     } catch (retry) {
       if (!isUniqueConstraintError(retry)) throw retry;

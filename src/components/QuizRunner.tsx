@@ -19,7 +19,12 @@ type QuizRunnerProps = {
   questions: RunnerQuestion[];
 };
 
-export function QuizRunner({ quizId, title, endAtIso, questions }: QuizRunnerProps) {
+export function QuizRunner({
+  quizId,
+  title,
+  endAtIso,
+  questions,
+}: QuizRunnerProps) {
   const router = useRouter();
 
   const [attemptId, setAttemptId] = useState<string | null>(null);
@@ -87,7 +92,7 @@ export function QuizRunner({ quizId, title, endAtIso, questions }: QuizRunnerPro
         }).catch(() => undefined);
       }
     },
-    [attemptId],
+    [attemptId]
   );
 
   const submit = useCallback(
@@ -124,14 +129,18 @@ export function QuizRunner({ quizId, title, endAtIso, questions }: QuizRunnerPro
         setSubmitting(false);
       }
     },
-    [answers, attemptId, questions, quizId, router],
+    [answers, attemptId, questions, quizId, router]
   );
 
-  const answeredCount = questions.filter((question) => answers[question.id]).length;
+  const answeredCount = questions.filter(
+    (question) => answers[question.id]
+  ).length;
 
   if (error && !ready) {
     return (
-      <div className="card border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">{error}</div>
+      <div className="card border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+        {error}
+      </div>
     );
   }
 
@@ -146,7 +155,7 @@ export function QuizRunner({ quizId, title, endAtIso, questions }: QuizRunnerPro
 
   return (
     <div className="space-y-6">
-      <div className="border-border bg-card/95 sticky top-16 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 shadow-sm backdrop-blur">
+      <div className="sticky top-16 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/95 px-4 py-3 shadow-sm backdrop-blur">
         <div>
           <h1 className="text-lg font-semibold">{title}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -208,13 +217,13 @@ export function QuizRunner({ quizId, title, endAtIso, questions }: QuizRunnerPro
         ))}
       </ol>
 
-      <div className="border-border bg-card/95 ml-auto flex w-fit flex-wrap items-center justify-end gap-3 rounded-xl border px-4 py-3 shadow-sm backdrop-blur">
+      <div className="ml-auto flex w-fit flex-wrap items-center justify-end gap-3 rounded-xl border border-border bg-card/95 px-4 py-3 shadow-sm backdrop-blur">
         <p className="text-sm text-slate-500 dark:text-slate-400">
           {answeredCount} / {questions.length} answered
         </p>
         {confirming ? (
           <div className="flex items-center gap-2">
-            <span className="hidden text-sm text-slate-600 sm:inline dark:text-slate-300">
+            <span className="hidden text-sm text-slate-600 dark:text-slate-300 sm:inline">
               Submit final answers?
             </span>
             <button

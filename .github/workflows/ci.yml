@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint · Format · Types · Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 1. Detect what files changed in this PR/push
+      - name: Check changed files
+        id: changes
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            code:
+              - "src/**"
+              - "prisma/**"
+              - "package*.json"
+              - "tsconfig.json"
+              - "next.config.*"
+              - "tailwind.config.*"
+            prisma:
+              - "prisma/**"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # 2. Cache Next.js build artifacts across runs
+      - name: Next.js build cache
+        if: steps.changes.outputs.code == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-
+
+      # 3. Prisma checks (always needed if code changed)
+      - name: Validate Prisma Schema
+        if: steps.changes.outputs.code == 'true'
+        run: bunx prisma validate
+        env:
+          DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
+
+      - name: Generate Prisma client
+        if: steps.changes.outputs.code == 'true'
+        run: bunx prisma generate
+
+      # 4. Lint and Format (Format checks everything; Lint checks code)
+      - name: Check formatting
+        run: bun run format:check
+
+      - name: Lint
+        if: steps.changes.outputs.code == 'true'
+        run: bun run lint
+
+      # 5. Type-check & Build (Skipped for markdown/docs PRs!)
+      - name: Type-check
+        if: steps.changes.outputs.code == 'true'
+        run: bun run typecheck
+
+      - name: Build
+        if: steps.changes.outputs.code == 'true'
+        run: bun run build
+        env:
+          DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
+          AUTH_SECRET: "dummy-secret-at-least-32-characters-for-ci-build"

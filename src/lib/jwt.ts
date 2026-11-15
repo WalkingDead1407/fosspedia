@@ -14,7 +14,9 @@ export function getSecretKey(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
   if (!secret) {
     if (process.env.NODE_ENV === "production") {
-      throw new Error("AUTH_SECRET environment variable is required in production");
+      throw new Error(
+        "AUTH_SECRET environment variable is required in production"
+      );
     }
     // Convenience for local development only.
     return new TextEncoder().encode("dev-only-insecure-secret-change-me");
@@ -22,7 +24,9 @@ export function getSecretKey(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export async function createSessionToken(payload: SessionPayload): Promise<string> {
+export async function createSessionToken(
+  payload: SessionPayload
+): Promise<string> {
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -40,7 +44,9 @@ export function sessionCookieOptions() {
   };
 }
 
-export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
+export async function verifySessionToken(
+  token: string
+): Promise<SessionPayload | null> {
   try {
     const { payload } = await jwtVerify(token, getSecretKey());
     if (

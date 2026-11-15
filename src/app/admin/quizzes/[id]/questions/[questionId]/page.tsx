@@ -45,18 +45,22 @@ export default async function EditQuestionPage({
 
   if (!question || question.quizId !== quizId) notFound();
 
-  const correctCount = question.options.filter((option) => option.isCorrect).length;
+  const correctCount = question.options.filter(
+    (option) => option.isCorrect
+  ).length;
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <div>
         <Link
           href={`/admin/quizzes/${quizId}`}
-          className="text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+          className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400"
         >
           ← {question.quiz.title}
         </Link>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">Edit question</h1>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight">
+          Edit question
+        </h1>
       </div>
 
       <ErrorBanner message={error} />
@@ -81,7 +85,10 @@ export default async function EditQuestionPage({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label className="label" htmlFor="explanation">
-                Explanation <span className="text-slate-400 dark:text-slate-500">(optional)</span>
+                Explanation{" "}
+                <span className="text-slate-400 dark:text-slate-500">
+                  (optional)
+                </span>
               </label>
               <input
                 id="explanation"
@@ -116,7 +123,10 @@ export default async function EditQuestionPage({
           </div>
         </form>
 
-        <form action={deleteQuestion} className="border-t border-slate-100 dark:border-slate-800 pt-4">
+        <form
+          action={deleteQuestion}
+          className="border-t border-slate-100 pt-4 dark:border-slate-800"
+        >
           <input type="hidden" name="quizId" value={quizId} />
           <input type="hidden" name="questionId" value={question.id} />
           <button type="submit" className="btn-danger">
@@ -128,34 +138,47 @@ export default async function EditQuestionPage({
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold tracking-tight">
-            Options <span className="text-slate-400 dark:text-slate-500">({question.options.length})</span>
+            Options{" "}
+            <span className="text-slate-400 dark:text-slate-500">
+              ({question.options.length})
+            </span>
           </h2>
           <span
             className={
               correctCount === 1
-                ? "badge bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 ring-emerald-200 dark:ring-emerald-500/30"
-                : "badge bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-200 dark:ring-amber-500/30"
+                ? "badge bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-500/30"
+                : "badge bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30"
             }
           >
-            {correctCount === 1 ? "Exactly one correct answer" : `${correctCount} correct answers`}
+            {correctCount === 1
+              ? "Exactly one correct answer"
+              : `${correctCount} correct answers`}
           </span>
         </div>
 
         {question.options.length === 0 ? (
-          <div className="card text-center text-slate-500 dark:text-slate-400">No options yet. Add at least two.</div>
+          <div className="card text-center text-slate-500 dark:text-slate-400">
+            No options yet. Add at least two.
+          </div>
         ) : (
           <ul className="space-y-3">
             {question.options.map((option, index) => (
               <li
                 key={option.id}
                 className={`card flex flex-wrap items-center gap-3 ${
-                  option.isCorrect ? "border-emerald-300 dark:border-emerald-500/50 bg-emerald-50/40 dark:bg-emerald-950/40" : ""
+                  option.isCorrect
+                    ? "border-emerald-300 bg-emerald-50/40 dark:border-emerald-500/50 dark:bg-emerald-950/40"
+                    : ""
                 }`}
               >
                 <div className="flex flex-col gap-1">
                   <form action={moveOption}>
                     <input type="hidden" name="quizId" value={quizId} />
-                    <input type="hidden" name="questionId" value={question.id} />
+                    <input
+                      type="hidden"
+                      name="questionId"
+                      value={question.id}
+                    />
                     <input type="hidden" name="optionId" value={option.id} />
                     <input type="hidden" name="direction" value="up" />
                     <button
@@ -170,7 +193,11 @@ export default async function EditQuestionPage({
                   </form>
                   <form action={moveOption}>
                     <input type="hidden" name="quizId" value={quizId} />
-                    <input type="hidden" name="questionId" value={question.id} />
+                    <input
+                      type="hidden"
+                      name="questionId"
+                      value={question.id}
+                    />
                     <input type="hidden" name="optionId" value={option.id} />
                     <input type="hidden" name="direction" value="down" />
                     <button
@@ -184,34 +211,56 @@ export default async function EditQuestionPage({
                     </button>
                   </form>
                 </div>
-                <form action={updateOption} className="flex min-w-0 flex-1 items-center gap-2">
+                <form
+                  action={updateOption}
+                  className="flex min-w-0 flex-1 items-center gap-2"
+                >
                   <input type="hidden" name="quizId" value={quizId} />
                   <input type="hidden" name="questionId" value={question.id} />
                   <input type="hidden" name="optionId" value={option.id} />
-                  <input name="text" className="input" defaultValue={option.text} required />
-                  <button type="submit" className="btn-secondary shrink-0 px-3 py-1.5">
+                  <input
+                    name="text"
+                    className="input"
+                    defaultValue={option.text}
+                    required
+                  />
+                  <button
+                    type="submit"
+                    className="btn-secondary shrink-0 px-3 py-1.5"
+                  >
                     Save
                   </button>
                 </form>
 
                 <div className="flex shrink-0 items-center gap-2">
                   {option.isCorrect ? (
-                    <span className="badge bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 ring-emerald-200 dark:ring-emerald-500/30">
+                    <span className="badge bg-emerald-100 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-emerald-500/30">
                       ✓ Correct
                     </span>
                   ) : (
                     <form action={setCorrectOption}>
                       <input type="hidden" name="quizId" value={quizId} />
-                      <input type="hidden" name="questionId" value={question.id} />
+                      <input
+                        type="hidden"
+                        name="questionId"
+                        value={question.id}
+                      />
                       <input type="hidden" name="optionId" value={option.id} />
-                      <button type="submit" className="btn-secondary px-3 py-1.5">
+                      <button
+                        type="submit"
+                        className="btn-secondary px-3 py-1.5"
+                      >
                         Mark correct
                       </button>
                     </form>
                   )}
                   <form action={deleteOption}>
                     <input type="hidden" name="quizId" value={quizId} />
-                    <input type="hidden" name="questionId" value={question.id} />
+                    <input
+                      type="hidden"
+                      name="questionId"
+                      value={question.id}
+                    />
                     <input type="hidden" name="optionId" value={option.id} />
                     <button type="submit" className="btn-danger px-3 py-1.5">
                       Delete
@@ -228,7 +277,12 @@ export default async function EditQuestionPage({
           <input type="hidden" name="quizId" value={quizId} />
           <input type="hidden" name="questionId" value={question.id} />
           <div className="flex gap-2">
-            <input name="text" className="input" placeholder="Option text" required />
+            <input
+              name="text"
+              className="input"
+              placeholder="Option text"
+              required
+            />
             <button type="submit" className="btn-primary shrink-0">
               Add option
             </button>

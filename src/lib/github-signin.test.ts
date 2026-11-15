@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import type { PrismaClient } from "@prisma/client";
 
-import { isUniqueConstraintError, resolveGithubUser } from "@/lib/github-signin";
+import {
+  isUniqueConstraintError,
+  resolveGithubUser,
+} from "@/lib/github-signin";
 
 type FakeUser = {
   id: string;
@@ -13,13 +16,21 @@ type FakeUser = {
   role: "USER" | "ADMIN";
 };
 
-type FakeAccount = { provider: string; providerAccountId: string; userId: string };
+type FakeAccount = {
+  provider: string;
+  providerAccountId: string;
+  userId: string;
+};
 
 function uniqueError() {
-  return Object.assign(new Error("Unique constraint failed"), { code: "P2002" });
+  return Object.assign(new Error("Unique constraint failed"), {
+    code: "P2002",
+  });
 }
 
-function createFakeDb(options: { emailRace?: boolean; accountRace?: boolean } = {}) {
+function createFakeDb(
+  options: { emailRace?: boolean; accountRace?: boolean } = {}
+) {
   const users = new Map<string, FakeUser>();
   const accounts = new Map<string, FakeAccount>();
   let counter = 0;
@@ -28,12 +39,21 @@ function createFakeDb(options: { emailRace?: boolean; accountRace?: boolean } = 
 
   const db = {
     oAuthAccount: {
-      findUnique: async ({ where }: { where: { provider_providerAccountId: { provider: string; providerAccountId: string } } }) =>
+      findUnique: async ({
+        where,
+      }: {
+        where: {
+          provider_providerAccountId: {
+            provider: string;
+            providerAccountId: string;
+          };
+        };
+      }) =>
         accounts.get(
           accountKey(
             where.provider_providerAccountId.provider,
-            where.provider_providerAccountId.providerAccountId,
-          ),
+            where.provider_providerAccountId.providerAccountId
+          )
         ) ?? null,
       create: async ({ data }: { data: FakeAccount }) => {
         if (accounts.has(accountKey(data.provider, data.providerAccountId))) {
@@ -49,9 +69,15 @@ function createFakeDb(options: { emailRace?: boolean; accountRace?: boolean } = 
       },
     },
     user: {
-      findUnique: async ({ where }: { where: { id?: string; email?: string } }) => {
+      findUnique: async ({
+        where,
+      }: {
+        where: { id?: string; email?: string };
+      }) => {
         if (where.id) return users.get(where.id) ?? null;
-        return [...users.values()].find((user) => user.email === where.email) ?? null;
+        return (
+          [...users.values()].find((user) => user.email === where.email) ?? null
+        );
       },
       create: async ({ data }: { data: Omit<FakeUser, "id"> }) => {
         if ([...users.values()].some((user) => user.email === data.email)) {
@@ -79,7 +105,10 @@ function createFakeDb(options: { emailRace?: boolean; accountRace?: boolean } = 
       users.set(user.id, user);
     },
     addAccount(account: FakeAccount) {
-      accounts.set(accountKey(account.provider, account.providerAccountId), account);
+      accounts.set(
+        accountKey(account.provider, account.providerAccountId),
+        account
+      );
     },
   };
 }
@@ -111,7 +140,11 @@ describe("resolveGithubUser", () => {
       image: null,
       role: "USER",
     });
-    fake.addAccount({ provider: "github", providerAccountId: "42", userId: "u1" });
+    fake.addAccount({
+      provider: "github",
+      providerAccountId: "42",
+      userId: "u1",
+    });
 
     const result = await resolveGithubUser(fake.db, profile);
 
@@ -198,7 +231,10 @@ describe("resolveGithubUser", () => {
       role: "USER",
     });
 
-    const result = await resolveGithubUser(fake.db, { ...profile, verifiedEmail: null });
+    const result = await resolveGithubUser(fake.db, {
+      ...profile,
+      verifiedEmail: null,
+    });
 
     expect(result).toEqual({ ok: false, code: "email_missing" });
     expect(fake.users.size).toBe(1);

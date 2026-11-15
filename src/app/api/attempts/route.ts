@@ -11,14 +11,20 @@ import { canTakeQuiz } from "@/lib/quiz";
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session) {
-    return NextResponse.json({ error: "You must be logged in" }, { status: 401 });
+    return NextResponse.json(
+      { error: "You must be logged in" },
+      { status: 401 }
+    );
   }
 
   let body: { quizId?: unknown };
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body" },
+      { status: 400 }
+    );
   }
 
   const quizId = typeof body.quizId === "string" ? body.quizId : null;
@@ -41,12 +47,15 @@ export async function POST(request: Request) {
   if (existing?.status === "SUBMITTED") {
     return NextResponse.json(
       { error: "You have already submitted this quiz", submitted: true },
-      { status: 409 },
+      { status: 409 }
     );
   }
 
   if (!existing && !canTakeQuiz(quiz)) {
-    return NextResponse.json({ error: "This quiz is not open right now" }, { status: 403 });
+    return NextResponse.json(
+      { error: "This quiz is not open right now" },
+      { status: 403 }
+    );
   }
 
   const attempt =
