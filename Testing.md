@@ -19,6 +19,13 @@ Use two browsers (or one normal + one private window) so you can be an admin and
 4. Register an email/password account, sign out, then sign in with a GitHub account whose verified email matches it. Confirm the existing account is linked, its name and password are unchanged, and password login still works.
 5. Remove the env variables and click the button again. Confirm a configuration error is shown.
 
+#### 1b. Google sign-in (requires `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, see README)
+
+1. Open `/register` and click **Sign in with Google**, then pick an account. Confirm you land on the dashboard with a session and the Google display name.
+2. Sign out and sign in again with Google. Confirm the same user is reused and no duplicate rows appear.
+3. Cancel on the Google consent screen. Confirm a cancellation message is shown.
+4. Sign in with a Google account whose verified email matches an existing local account. Confirm the local account is linked and its password still works.
+
 #### 2. Participate in a live quiz
 
 1. Log in as `alice@example.com` / `password123`.
@@ -101,6 +108,8 @@ Use Prisma Studio (`bun run db:studio`) if you need quiz IDs, question IDs, or o
 | POST   | `/api/auth/logout`            | Clear the session cookie.                                       |
 | GET    | `/api/auth/github`            | Start the GitHub OAuth flow and redirect to GitHub.             |
 | GET    | `/api/auth/github/callback`   | Finish the OAuth flow, then link or create the local user.      |
+| GET    | `/api/auth/google`            | Start the Google OAuth flow and redirect to Google.             |
+| GET    | `/api/auth/google/callback`   | Finish the OAuth flow, then link or create the local user.      |
 | GET    | `/api/me`                     | Return the current session payload or `null`.                   |
 | POST   | `/api/attempts`               | Start or resume an attempt for a quiz while it is live.         |
 | GET    | `/api/leaderboard`            | Return the global leaderboard, or `?quizId=` for a single quiz. |

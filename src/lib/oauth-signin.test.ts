@@ -1,11 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import type { PrismaClient } from "@prisma/client";
 
-import {
-  isUniqueConstraintError,
-  resolveGithubUser,
-} from "@/lib/github-signin";
+import { isUniqueConstraintError, resolveOAuthUser } from "@/lib/oauth-signin";
 
 type FakeUser = {
   id: string;
@@ -85,7 +82,7 @@ function createFakeDb(
         }
         if (options.emailRace) {
           options.emailRace = false;
-          const raced: FakeUser = { id: `raced-user`, ...data };
+          const raced: FakeUser = { id: "raced-user", ...data };
           users.set(raced.id, raced);
           throw uniqueError();
         }
@@ -113,6 +110,15 @@ function createFakeDb(
   };
 }
 
+const localUser = {
+  id: "u1",
+  email: "octocat@example.com",
+  name: "Local Name",
+  passwordHash: "hash",
+  image: null,
+  role: "USER" as const,
+};
+
 const profile = {
   id: 42,
   login: "octocat",
@@ -129,77 +135,49 @@ describe("isUniqueConstraintError", () => {
   });
 });
 
-describe("resolveGithubUser", () => {
+describe("resolveOAuthUser", () => {
   it("reuses an existing provider account without writing anything", async () => {
     const fake = createFakeDb();
-    fake.addUser({
-      id: "u1",
-      email: "octocat@example.com",
-      name: "Local Name",
-      passwordHash: "hash",
-      image: null,
-      role: "USER",
-    });
+    fake.addUser(localUser);
     fake.addAccount({
       provider: "github",
       providerAccountId: "42",
       userId: "u1",
     });
 
-    const result = await resolveGithubUser(fake.db, profile);
-
-    expect(result).toEqual({ ok: true, userId: "u1" });
+    expect(await resolveOAuthUser(fake.db, "github", profile)).toEqual({
+      ok: true,
+      userId: "u1",
+    });
     expect(fake.users.size).toBe(1);
     expect(fake.accounts.size).toBe(1);
   });
 
-  it("links an existing local account when GitHub verified the same email", async () => {
+  it("links an existing local account and keeps its profile fields", async () => {
     const fake = createFakeDb();
-    fake.addUser({
-      id: "u1",
-      email: "octocat@example.com",
-      name: "Local Name",
-      passwordHash: "hash",
-      image: null,
-      role: "USER",
+    fake.addUser(localUser);
+
+    expect(await resolveOAuthUser(fake.db, "github", profile)).toEqual({
+      ok: true,
+      userId: "u1",
     });
-
-    const result = await resolveGithubUser(fake.db, profile);
-
-    expect(result).toEqual({ ok: true, userId: "u1" });
-    expect(fake.users.size).toBe(1);
     expect([...fake.accounts.values()]).toEqual([
       { provider: "github", providerAccountId: "42", userId: "u1" },
     ]);
-  });
-
-  it("keeps existing profile fields when linking", async () => {
-    const fake = createFakeDb();
-    fake.addUser({
-      id: "u1",
-      email: "octocat@example.com",
-      name: "Local Name",
-      passwordHash: "hash",
-      image: null,
-      role: "USER",
-    });
-
-    await resolveGithubUser(fake.db, profile);
-
     const user = fake.users.get("u1");
     expect(user?.name).toBe("Local Name");
     expect(user?.passwordHash).toBe("hash");
     expect(user?.image).toBeNull();
   });
 
-  it("creates a new user with GitHub profile data and no password", async () => {
+  it("creates a new user with provider profile data and no password", async () => {
     const fake = createFakeDb();
 
-    const result = await resolveGithubUser(fake.db, profile);
-
-    expect(result).toEqual({ ok: true, userId: "user-1" });
-    const user = fake.users.get("user-1");
-    expect(user).toEqual({
+    expect(await resolveOAuthUser(fake.db, "github", profile)).toEqual({
+      ok: true,
+      userId: "user-1",
+    });
+    expect(fake.users.get("user-1")).toEqual({
       id: "user-1",
       email: "octocat@example.com",
       name: "The Octocat",
@@ -212,31 +190,56 @@ describe("resolveGithubUser", () => {
     ]);
   });
 
-  it("falls back to the GitHub username when the profile has no name", async () => {
+  it("falls back to the provider username, then to the email local part", async () => {
     const fake = createFakeDb();
 
-    await resolveGithubUser(fake.db, { ...profile, name: null });
-
+    await resolveOAuthUser(fake.db, "github", { ...profile, name: null });
     expect(fake.users.get("user-1")?.name).toBe("octocat");
+
+    const other = createFakeDb();
+    await resolveOAuthUser(other.db, "google", {
+      id: "google-sub-2",
+      name: null,
+      avatarUrl: null,
+      verifiedEmail: "noname@example.com",
+    });
+    expect(other.users.get("user-1")?.name).toBe("noname");
+  });
+
+  it("keeps google and github identities for the same email apart", async () => {
+    const fake = createFakeDb();
+
+    const google = await resolveOAuthUser(fake.db, "google", {
+      id: "same-email",
+      name: "Google User",
+      avatarUrl: null,
+      verifiedEmail: "shared@example.com",
+    });
+    const github = await resolveOAuthUser(fake.db, "github", {
+      id: "same-email",
+      name: "GitHub User",
+      avatarUrl: null,
+      verifiedEmail: "shared@example.com",
+    });
+
+    // Same email, so both land on one local user, but each provider keeps its own row.
+    expect(google.ok && github.ok && google.userId === github.userId).toBe(
+      true
+    );
+    expect(fake.users.size).toBe(1);
+    expect(fake.accounts.size).toBe(2);
   });
 
   it("fails safely and writes nothing without a verified email", async () => {
     const fake = createFakeDb();
-    fake.addUser({
-      id: "u1",
-      email: "octocat@example.com",
-      name: "Local Name",
-      passwordHash: "hash",
-      image: null,
-      role: "USER",
-    });
+    fake.addUser(localUser);
 
-    const result = await resolveGithubUser(fake.db, {
-      ...profile,
-      verifiedEmail: null,
-    });
-
-    expect(result).toEqual({ ok: false, code: "email_missing" });
+    expect(
+      await resolveOAuthUser(fake.db, "github", {
+        ...profile,
+        verifiedEmail: null,
+      })
+    ).toEqual({ ok: false, code: "email_missing" });
     expect(fake.users.size).toBe(1);
     expect(fake.accounts.size).toBe(0);
   });
@@ -244,9 +247,10 @@ describe("resolveGithubUser", () => {
   it("links to the account of a concurrent registration that claimed the email", async () => {
     const fake = createFakeDb({ emailRace: true });
 
-    const result = await resolveGithubUser(fake.db, profile);
-
-    expect(result).toEqual({ ok: true, userId: "raced-user" });
+    expect(await resolveOAuthUser(fake.db, "github", profile)).toEqual({
+      ok: true,
+      userId: "raced-user",
+    });
     expect([...fake.accounts.values()]).toEqual([
       { provider: "github", providerAccountId: "42", userId: "raced-user" },
     ]);
@@ -255,18 +259,12 @@ describe("resolveGithubUser", () => {
   it("recovers when a concurrent sign-in already created the provider account", async () => {
     // accountRace: create() throws P2002 while inserting, like a parallel request winning
     const fake = createFakeDb({ accountRace: true });
-    fake.addUser({
-      id: "u1",
-      email: "octocat@example.com",
-      name: "Local Name",
-      passwordHash: "hash",
-      image: null,
-      role: "USER",
+    fake.addUser(localUser);
+
+    expect(await resolveOAuthUser(fake.db, "github", profile)).toEqual({
+      ok: true,
+      userId: "u1",
     });
-
-    const result = await resolveGithubUser(fake.db, profile);
-
-    expect(result).toEqual({ ok: true, userId: "u1" });
     expect(fake.accounts.size).toBe(1);
   });
 });

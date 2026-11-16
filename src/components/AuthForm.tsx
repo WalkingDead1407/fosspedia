@@ -4,17 +4,28 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { FaGithub } from "react-icons/fa";
+import { FaGithub, FaGoogle } from "react-icons/fa";
 
 type Mode = "login" | "register";
 
-const GITHUB_ERRORS: Record<string, string> = {
+const OAUTH_PROVIDERS = [
+  { id: "github", label: "GitHub", Icon: FaGithub },
+  { id: "google", label: "Google", Icon: FaGoogle },
+];
+
+const OAUTH_ERRORS: Record<string, string> = {
   github_denied: "GitHub sign-in was cancelled.",
   github_state: "The sign-in request could not be verified. Please try again.",
   github_unconfigured: "GitHub sign-in is not configured on this server.",
   github_email_missing:
     "Your GitHub account has no verified email address. Add one on GitHub, or use email and password instead.",
   github_failed: "Could not sign in with GitHub. Please try again.",
+  google_denied: "Google sign-in was cancelled.",
+  google_state: "The sign-in request could not be verified. Please try again.",
+  google_unconfigured: "Google sign-in is not configured on this server.",
+  google_email_missing:
+    "Your Google account has no verified email address, so it cannot be used to sign in.",
+  google_failed: "Could not sign in with Google. Please try again.",
 };
 
 function getSafeRedirectPath(nextPath: string | null): string {
@@ -47,7 +58,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = getSafeRedirectPath(searchParams.get("next"));
-  const oauthError = GITHUB_ERRORS[searchParams.get("error") ?? ""] ?? null;
+  const oauthError = OAUTH_ERRORS[searchParams.get("error") ?? ""] ?? null;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -203,15 +214,18 @@ export function AuthForm({ mode }: { mode: Mode }) {
           </p>
         )}
 
-        <a
-          href={`/api/auth/github?from=${isRegister ? "/register" : "/login"}${
-            nextPath !== "/" ? `&next=${encodeURIComponent(nextPath)}` : ""
-          }`}
-          className="btn-secondary w-full"
-        >
-          <FaGithub aria-hidden="true" />
-          Sign in with GitHub
-        </a>
+        {OAUTH_PROVIDERS.map(({ id, label, Icon }) => (
+          <a
+            key={id}
+            href={`/api/auth/${id}?from=${isRegister ? "/register" : "/login"}${
+              nextPath !== "/" ? `&next=${encodeURIComponent(nextPath)}` : ""
+            }`}
+            className="btn-secondary mt-2 w-full"
+          >
+            <Icon aria-hidden="true" />
+            Sign in with {label}
+          </a>
+        ))}
 
         <p className="mt-4 text-center text-sm text-slate-500">
           {isRegister ? (
