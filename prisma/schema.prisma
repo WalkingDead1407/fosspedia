@@ -27,20 +27,23 @@ enum AttemptStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
   // Null for accounts created through OAuth providers (no password set).
-  passwordHash String?
+  passwordHash  String?
   // Avatar URL supplied by an OAuth provider (e.g. the GitHub avatar).
-  image        String?
-  role         Role     @default(USER)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  image         String?
+  // Set once the email-verification flow confirms this address.
+  emailVerified DateTime?
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   attempts       Attempt[]
   createdQuizzes Quiz[]         @relation("QuizAuthor")
   oauthAccounts  OAuthAccount[]
+  emailVerifications EmailVerification[]
 
   @@index([role])
 }
@@ -57,6 +60,22 @@ model OAuthAccount {
 
   @@unique([provider, providerAccountId])
   @@index([userId])
+}
+
+// One-time verification codes sent to a user's email address.
+model EmailVerification {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  codeHash    String
+  expiresAt   DateTime
+  attempts    Int      @default(0)
+  sendCount   Int      @default(1)
+  windowStart DateTime @default(now())
+  lastSentAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
 }
 
 model Quiz {
