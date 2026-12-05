@@ -9,6 +9,7 @@ and results, correct answers, and leaderboards are hidden until the quiz closes.
 ## Features
 
 - **Email/password authentication** using bcrypt and signed HTTP-only JWT session cookies.
+- **GitHub and Google sign-in** (optional) on `/login` and `/register`, linking to an existing account when the provider has verified the same email.
 - **Role-based access**: the first registered user becomes an admin, and non-admins are redirected away from `/admin`.
 - **Time-based quiz lifecycle**: quizzes are scheduled in IST (UTC+5:30), derive `UPCOMING`/`LIVE`/`ENDED` phases, and can be placed in `ARCHIVED` once complete.
 - **Participant flow**: start or resume an attempt, autosave answers, show a live countdown, and auto-submit when the timer expires.
@@ -53,6 +54,8 @@ Create a `.env` file in the project root and set:
 ```env
 DATABASE_URL="postgresql://user:password@host:5432/dbname?schema=public"
 AUTH_SECRET="replace-with-a-long-random-string"
+AUTH_GITHUB_ID=""
+AUTH_GITHUB_SECRET=""
 SEED_ADMIN_EMAIL="admin@example.com"
 SEED_ADMIN_PASSWORD="admin12345"
 SEED_ADMIN_NAME="Quiz Admin"
@@ -118,6 +121,32 @@ bun run build
 bun run start
 ```
 
+### 7. GitHub and Google sign-in (optional)
+
+Both `/login` and `/register` show **Sign in with GitHub** and **Sign in with Google** buttons once the matching environment variables are set.
+
+#### GitHub
+
+1. Go to <https://github.com/settings/developers> and create an OAuth app.
+2. Set the **Authorization callback URL** to `<your-origin>/api/auth/github/callback` (local: `http://localhost:3000/api/auth/github/callback`).
+3. Copy the client id and the generated client secret into `.env` as `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`, then restart the dev server.
+4. For production, add the production callback URL to the same app or register a second app.
+
+#### Google
+
+1. Open <https://console.cloud.google.com> and pick (or create) a project.
+2. Configure the **OAuth consent screen** (External, add your test users).
+3. Under **APIs and Services -> Credentials**, create an **OAuth client ID** of type **Web application**.
+4. Add the authorized redirect URI `<your-origin>/api/auth/google/callback` (local: `http://localhost:3000/api/auth/google/callback`).
+5. Put the client id and client secret into `.env` as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, then restart the dev server.
+
+Account linking rules (both providers):
+
+- A provider identity is stored per provider account, so repeated sign-ins reuse the same user instead of creating duplicates.
+- An existing local account is linked only when the provider reports the same email as **verified**, which proves inbox ownership. Existing profile fields and the password are never changed.
+- Without a verified email the sign-in fails safely and nothing is written.
+- New users get the provider display name and avatar. OAuth sign-ins never create admin accounts.
+
 ---
 
 ## Automated checks
@@ -127,6 +156,7 @@ Run the repo checks before changing code or validating a release:
 ```bash
 bun run lint
 bun run typecheck
+bun run test
 bun run build
 ```
 
