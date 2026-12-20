@@ -205,10 +205,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
           <h1 className="text-2xl font-bold tracking-tight">
             Verify your email
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          {/* <p className="mt-1 text-sm text-slate-500">
             Enter the 6-digit code we emailed to {email}. It expires in 10
             minutes.
-          </p>
+            </p> */}
 
           <form onSubmit={handleVerify} className="mt-6 space-y-4">
             <div>
@@ -227,21 +227,18 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 maxLength={6}
                 required
               />
-            </div>
 
-            {notice && !error && (
-              <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                {notice}
-              </p>
-            )}
-            {error && (
-              <p
-                role="alert"
-                className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-inset ring-red-200"
-              >
-                {error}
-              </p>
-            )}
+              {notice && !error && (
+                <p className="mt-1 px-3 py-2 text-sm text-slate-500">
+                  {notice}
+                </p>
+              )}
+              {error && (
+                <p role="alert" className="mt-1 px-3 py-2 text-sm text-red-700">
+                  {error}
+                </p>
+              )}
+            </div>
 
             <button
               type="submit"
